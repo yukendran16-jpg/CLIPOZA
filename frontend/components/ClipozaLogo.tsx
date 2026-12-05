@@ -39,17 +39,14 @@ export default function ClipozaLogo({
     <div className="inline-flex flex-col select-none">
       <div className="flex items-center gap-2">
         <span
-          className={`flex items-center justify-center bg-gradient-to-br from-[#8B5CF6] to-[#EC4899] text-white shadow-md shadow-[#8B5CF6]/20 transition-transform group-hover:scale-105 ${iconBoxClasses}`}
+          className={`flex items-center justify-center bg-gradient-to-br from-[#FF1538] to-[#A90020] text-white shadow-md shadow-[#FF1538]/25 transition-transform group-hover:scale-105 ${iconBoxClasses}`}
         >
           <Play className={`${playIconClasses} fill-white translate-x-[1px]`} />
         </span>
-        <span className={`font-extrabold text-white flex items-center ${wordmarkClasses}`}>
-          <span>CLIP</span>
-          <span className="bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] bg-clip-text text-transparent">
-            OZA
-          </span>
+        <span className={`font-extrabold tracking-tight text-white flex items-center ${wordmarkClasses}`}>
+          <span>CLIPOZA</span>
           {subtitle && (
-            <span className="ml-1.5 rounded-md border border-white/10 bg-[#242631] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+            <span className="ml-1.5 rounded-md border border-white/10 bg-[#151515] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">
               {subtitle}
             </span>
           )}

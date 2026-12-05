@@ -38,7 +38,7 @@ function StudioSkeleton() {
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] bg-zinc-50 dark:bg-zinc-950 animate-pulse">
       {/* Sidebar Skeleton */}
-      <aside className="hidden lg:flex w-64 flex-col border-r border-white/[0.08] bg-[#1C1F29] p-5 gap-6 shrink-0">
+      <aside className="hidden lg:flex w-64 flex-col border-r border-white/[0.08] bg-[#121212] p-5 gap-6 shrink-0">
         <div className="flex flex-col items-center gap-3 pt-2">
           <div className="h-24 w-24 rounded-full bg-zinc-200 dark:bg-zinc-800" />
           <div className="h-4 w-32 rounded bg-zinc-200 dark:bg-zinc-800" />
@@ -280,7 +280,7 @@ function CreatorStudioContent() {
               </Link>
               <Link
                 href="/upload"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity shadow-xs"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity shadow-xs"
               >
                 <Upload className="h-4 w-4" />
                 <span>Upload Video</span>
@@ -295,7 +295,7 @@ function CreatorStudioContent() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 shadow-2xs transition-colors hover:border-[#8B5CF6]/40"
+                  className="rounded-2xl border border-white/[0.08] bg-[#121212] p-5 shadow-2xs transition-colors hover:border-[#FF1538]/40"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -360,7 +360,7 @@ function CreatorStudioContent() {
               <div className="lg:col-span-2 space-y-6">
                 {/* Latest Video Performance Card */}
                 {latestVideo && (
-                  <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 shadow-2xs">
+                  <section className="rounded-2xl border border-white/[0.08] bg-[#121212] p-5 shadow-2xs">
                     <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3 mb-4">
                       <div className="flex items-center gap-2">
                         <TrendingUp className="h-4 w-4 text-red-600" />
@@ -465,7 +465,7 @@ function CreatorStudioContent() {
                 )}
 
                 {/* Recent Uploaded Videos Table */}
-                <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] shadow-2xs overflow-hidden">
+                <section className="rounded-2xl border border-white/[0.08] bg-[#121212] shadow-2xs overflow-hidden">
                   <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
                     <div>
                       <h2 className="text-base font-bold text-zinc-900 dark:text-white">
@@ -600,7 +600,7 @@ function CreatorStudioContent() {
                 />
 
                 {/* Channel Summary Card */}
-                <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 shadow-2xs">
+                <section className="rounded-2xl border border-white/[0.08] bg-[#121212] p-5 shadow-2xs">
                   <h2 className="text-sm font-bold text-zinc-900 dark:text-white mb-2">
                     About your channel
                   </h2>

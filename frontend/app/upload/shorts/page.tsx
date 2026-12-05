@@ -238,7 +238,7 @@ export default function UploadShortPage() {
   if (authLoading) {
     return (
       <div className="flex min-h-[70vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#8B5CF6]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#FF1538]" />
       </div>
     );
   }
@@ -258,7 +258,7 @@ export default function UploadShortPage() {
         <div className="mt-6 flex items-center gap-3">
           <Link
             href="/login?redirect=/upload/shorts"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-sm"
           >
             <LogIn className="h-4 w-4" />
             <span>Sign In</span>
@@ -285,7 +285,7 @@ export default function UploadShortPage() {
       {/* Header & Workflow Switcher */}
       <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.08] pb-5">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#EC4899]/15 px-3 py-1 text-xs font-bold text-[#EC4899] mb-2">
+          <div className="inline-flex items-center gap-2 rounded-full bg-[#A90020]/15 px-3 py-1 text-xs font-bold text-[#A90020] mb-2">
             <Flame className="h-3.5 w-3.5" />
             <span>CLIPOZA Shorts</span>
           </div>
@@ -297,7 +297,7 @@ export default function UploadShortPage() {
           </p>
         </div>
 
-        <div className="inline-flex items-center rounded-xl border border-white/[0.08] bg-[#1C1F29] p-1 self-start sm:self-auto">
+        <div className="inline-flex items-center rounded-xl border border-white/[0.08] bg-[#121212] p-1 self-start sm:self-auto">
           <Link
             href="/upload"
             className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white transition-colors"
@@ -305,7 +305,7 @@ export default function UploadShortPage() {
             <VideoIcon className="h-3.5 w-3.5" />
             <span>Standard Video</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white px-3 py-1.5 text-xs font-semibold shadow-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white px-3 py-1.5 text-xs font-semibold shadow-xs">
             <Smartphone className="h-3.5 w-3.5" />
             <span>Short (9:16)</span>
           </span>
@@ -415,14 +415,14 @@ export default function UploadShortPage() {
 
         {/* Right: Short Metadata Form & Progress */}
         <div className="lg:col-span-7 space-y-5">
-          <div className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-6 space-y-5 shadow-2xs">
+          <div className="rounded-2xl border border-white/[0.08] bg-[#121212] p-6 space-y-5 shadow-2xs">
             {/* Title */}
             <div>
               <label
                 htmlFor="short-title"
                 className="block text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-1.5"
               >
-                Title <span className="text-[#EC4899]">*</span>
+                Title <span className="text-[#A90020]">*</span>
               </label>
               <input
                 id="short-title"
@@ -433,7 +433,7 @@ export default function UploadShortPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Add a catchy title for your Short..."
-                className="w-full rounded-xl border border-white/10 bg-[#242631] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/25"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none focus:ring-2 focus:ring-[#FF1538]/25"
               />
             </div>
 
@@ -453,7 +453,7 @@ export default function UploadShortPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Describe your Short (optional)..."
-                className="w-full rounded-xl border border-white/10 bg-[#242631] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/25"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none focus:ring-2 focus:ring-[#FF1538]/25"
               />
             </div>
 
@@ -472,7 +472,7 @@ export default function UploadShortPage() {
                 value={tags}
                 onChange={(e) => setTags(e.target.value)}
                 placeholder="e.g. shorts, coding, tips"
-                className="w-full rounded-xl border border-white/10 bg-[#242631] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none focus:ring-2 focus:ring-[#8B5CF6]/25"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none focus:ring-2 focus:ring-[#FF1538]/25"
               />
             </div>
 
@@ -481,7 +481,7 @@ export default function UploadShortPage() {
               <span className="block text-xs font-bold uppercase tracking-wider text-[#A1A1AA] mb-2">
                 Optional Cover Thumbnail
               </span>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-white/[0.08] bg-[#242631] p-3.5">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-xl border border-white/[0.08] bg-[#151515] p-3.5">
                 {thumbnailPreviewUrl ? (
                   <div className="relative h-28 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-900 border border-zinc-700">
                     <img
@@ -548,7 +548,7 @@ export default function UploadShortPage() {
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                   <div
-                    className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-200"
+                    className="h-full bg-gradient-to-r from-[#FF1538] to-[#A90020] transition-all duration-200"
                     style={{ width: `${uploadProgress}%` }}
                   />
                 </div>
@@ -566,7 +566,7 @@ export default function UploadShortPage() {
               <button
                 type="submit"
                 disabled={isUploading || !videoFile}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-xs sm:text-sm font-semibold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-xs sm:text-sm font-semibold transition-opacity cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
               >
                 {isUploading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

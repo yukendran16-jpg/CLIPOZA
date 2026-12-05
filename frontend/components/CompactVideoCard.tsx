@@ -16,11 +16,11 @@ export default function CompactVideoCard({ video }: CompactVideoCardProps) {
     "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=400&q=80";
 
   return (
-    <div className="group flex gap-3 rounded-xl p-1.5 hover:bg-[#1C1F29] transition-colors">
+    <div className="group flex gap-3 rounded-xl p-1.5 hover:bg-[#121212] transition-colors">
       {/* Thumbnail */}
       <Link
         href={`/watch/${video._id}`}
-        className="relative aspect-video w-36 sm:w-40 shrink-0 overflow-hidden rounded-xl bg-[#242631] border border-white/[0.06] shadow-2xs cursor-pointer"
+        className="relative aspect-video w-36 sm:w-40 shrink-0 overflow-hidden rounded-xl bg-[#151515] border border-white/[0.06] shadow-2xs cursor-pointer"
       >
         <img
           src={imgError || !video.thumbnailUrl ? fallbackThumbnail : video.thumbnailUrl}
@@ -42,7 +42,7 @@ export default function CompactVideoCard({ video }: CompactVideoCardProps) {
         <Link href={`/watch/${video._id}`} className="cursor-pointer">
           <h4
             title={video.title}
-            className="line-clamp-2 text-xs sm:text-sm font-semibold leading-tight text-white group-hover:text-[#8B5CF6] transition-colors"
+            className="line-clamp-2 text-xs sm:text-sm font-semibold leading-tight text-white group-hover:text-[#FF1538] transition-colors"
           >
             {video.title}
           </h4>

@@ -294,7 +294,7 @@ export default function CommentsSection({
       {/* Comments Header */}
       <div className="flex items-center gap-3">
         <h2 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <MessageSquare className="h-5 w-5 text-[#8B5CF6]" />
+          <MessageSquare className="h-5 w-5 text-[#FF1538]" />
           <span>
             {totalCount} {totalCount === 1 ? "Comment" : "Comments"}
           </span>
@@ -343,7 +343,7 @@ export default function CommentsSection({
                   <button
                     type="submit"
                     disabled={!newCommentText.trim() || isSubmitting}
-                    className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-opacity disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 px-4 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition-opacity disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     <span>Comment</span>
@@ -358,7 +358,7 @@ export default function CommentsSection({
               </p>
               <Link
                 href={`/login?redirect=${encodeURIComponent(redirectPath || `/watch/${videoId}`)}`}
-                className="shrink-0 flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/50 px-3 py-1 text-xs font-semibold text-[#A78BFA] hover:bg-[#8B5CF6]/15 transition-colors"
+                className="shrink-0 flex items-center gap-1.5 rounded-full border border-[#FF1538]/50 px-3 py-1 text-xs font-semibold text-[#FF4D6A] hover:bg-[#FF1538]/15 transition-colors"
               >
                 <UserCircle className="h-4 w-4" />
                 <span>Sign in</span>
@@ -447,7 +447,7 @@ export default function CommentsSection({
                     {comment.user?._id ? (
                       <Link
                         href={`/channel/${comment.user._id}`}
-                        className="text-xs sm:text-sm font-semibold text-white hover:text-[#8B5CF6] transition-colors"
+                        className="text-xs sm:text-sm font-semibold text-white hover:text-[#FF1538] transition-colors"
                       >
                         @{comment.user?.username || "unknown"}
                       </Link>
@@ -473,7 +473,7 @@ export default function CommentsSection({
                         value={editText}
                         onChange={(e) => setEditText(e.target.value)}
                         rows={2}
-                        className="w-full rounded-xl border border-white/10 bg-[#242631] p-2 text-sm text-white focus:border-[#8B5CF6] focus:outline-none"
+                        className="w-full rounded-xl border border-white/10 bg-[#151515] p-2 text-sm text-white focus:border-[#FF1538] focus:outline-none"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -490,7 +490,7 @@ export default function CommentsSection({
                           type="button"
                           disabled={!editText.trim() || isEditSubmitting}
                           onClick={() => handleSaveEdit(comment._id, false)}
-                          className="rounded-full bg-[#8B5CF6] hover:bg-[#7C3AED] px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
+                          className="rounded-full bg-[#FF1538] hover:bg-[#D90F2E] px-3.5 py-1 text-xs font-semibold text-white disabled:opacity-50"
                         >
                           {isEditSubmitting ? "Saving..." : "Save"}
                         </button>
@@ -543,7 +543,7 @@ export default function CommentsSection({
                             setEditingId(comment._id);
                             setEditText(comment.text);
                           }}
-                          className="flex items-center gap-1 hover:text-[#8B5CF6] transition-colors cursor-pointer"
+                          className="flex items-center gap-1 hover:text-[#FF1538] transition-colors cursor-pointer"
                           title="Edit comment"
                         >
                           <Edit2 className="h-3 w-3" />
@@ -555,7 +555,7 @@ export default function CommentsSection({
                               type="button"
                               disabled={isDeletingId === comment._id}
                               onClick={() => handleDeleteComment(comment._id, false)}
-                              className="text-[#EC4899] font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                              className="text-[#A90020] font-semibold hover:underline cursor-pointer disabled:opacity-50"
                             >
                               {isDeletingId === comment._id ? "Deleting..." : "Confirm"}
                             </button>
@@ -572,7 +572,7 @@ export default function CommentsSection({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(comment._id)}
-                            className="flex items-center gap-1 hover:text-[#EC4899] transition-colors cursor-pointer"
+                            className="flex items-center gap-1 hover:text-[#A90020] transition-colors cursor-pointer"
                             title="Delete comment"
                           >
                             <Trash2 className="h-3 w-3" />
@@ -585,7 +585,7 @@ export default function CommentsSection({
 
                   {/* Inline Reply Input Box */}
                   {isReplyingThis && (
-                    <div className="mt-3.5 flex gap-3 pl-2 sm:pl-4 border-l-2 border-[#8B5CF6]/40 animate-in fade-in duration-150">
+                    <div className="mt-3.5 flex gap-3 pl-2 sm:pl-4 border-l-2 border-[#FF1538]/40 animate-in fade-in duration-150">
                       <img
                         src={user?.avatar || fallbackAvatar}
                         alt="Your avatar"
@@ -598,7 +598,7 @@ export default function CommentsSection({
                           placeholder={`Replying to @${comment.user?.username || "user"}...`}
                           rows={2}
                           autoFocus
-                          className="w-full resize-none border-b border-white/15 bg-transparent py-1 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none"
+                          className="w-full resize-none border-b border-white/15 bg-transparent py-1 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none"
                         />
                         <div className="mt-2 flex items-center justify-end gap-2">
                           <button
@@ -615,7 +615,7 @@ export default function CommentsSection({
                             type="button"
                             disabled={!replyText.trim() || isReplySubmitting}
                             onClick={() => handlePostReply(comment._id)}
-                            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 px-3.5 py-1 text-xs font-semibold text-white shadow-xs transition-opacity disabled:opacity-50"
+                            className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 px-3.5 py-1 text-xs font-semibold text-white shadow-xs transition-opacity disabled:opacity-50"
                           >
                             {isReplySubmitting && (
                               <Loader2 className="h-3 w-3 animate-spin" />
@@ -749,7 +749,7 @@ export default function CommentsSection({
                                               onClick={() =>
                                                 handleDeleteComment(reply._id, true, comment._id)
                                               }
-                                              className="text-[#EC4899] font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                                              className="text-[#A90020] font-semibold hover:underline cursor-pointer disabled:opacity-50"
                                             >
                                               {isDeletingId === reply._id ? "..." : "Confirm"}
                                             </button>

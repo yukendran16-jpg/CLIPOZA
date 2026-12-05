@@ -11,6 +11,7 @@ import {
   getValidStoredToken,
   loginUser,
   registerUser,
+  googleAuthUser,
   getCurrentUser,
 } from "@/lib/api";
 
@@ -23,6 +24,7 @@ interface AuthContextType {
   clearSessionNotice: () => void;
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (credentials: RegisterCredentials) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => void;
   updateUser: (updatedUser: AuthUser) => void;
 }
@@ -148,6 +150,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginWithGoogle = async (credential: string): Promise<void> => {
+    const data = await googleAuthUser(credential);
+    if (data.token && data.user) {
+      localStorage.setItem("token", data.token);
+      setToken(data.token);
+      setUser(data.user);
+      setSessionNotice(null);
+    } else {
+      throw new Error("Invalid response received from Google authentication server.");
+    }
+  };
+
   const logout = (): void => {
     clearStoredAuthTokens();
     setToken(null);
@@ -170,6 +184,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         clearSessionNotice,
         login,
         register,
+        loginWithGoogle,
         logout,
         updateUser,
       }}

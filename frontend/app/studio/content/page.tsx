@@ -71,7 +71,7 @@ const FALLBACK_THUMBNAIL =
 function ContentSkeleton() {
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] bg-zinc-50 dark:bg-zinc-950 animate-pulse">
-      <aside className="hidden lg:flex w-64 flex-col border-r border-white/[0.08] bg-[#1C1F29] p-5 gap-6 shrink-0">
+      <aside className="hidden lg:flex w-64 flex-col border-r border-white/[0.08] bg-[#121212] p-5 gap-6 shrink-0">
         <div className="flex flex-col items-center gap-3 pt-2">
           <div className="h-24 w-24 rounded-full bg-zinc-200 dark:bg-zinc-800" />
           <div className="h-4 w-32 rounded bg-zinc-200 dark:bg-zinc-800" />
@@ -476,7 +476,7 @@ function StudioContentManager() {
             </Link>
             <Link
               href="/upload"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-opacity shadow-xs"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2.5 text-xs sm:text-sm font-semibold transition-opacity shadow-xs"
             >
               <Upload className="h-4 w-4" />
               <span>Upload Video</span>
@@ -514,7 +514,7 @@ function StudioContentManager() {
         )}
 
         {/* Search & Filters Bar */}
-        <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-4 shadow-2xs">
+        <section className="rounded-2xl border border-white/[0.08] bg-[#121212] p-4 shadow-2xs">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
             {/* Search Input */}
             <div className="relative md:col-span-4">

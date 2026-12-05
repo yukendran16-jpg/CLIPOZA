@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import { usePathname } from "next/navigation";
 import Navbar from "./Navbar";
 import Sidebar from "./Sidebar";
+import AnimatedBackground from "./AnimatedBackground";
 
 interface LayoutShellProps {
   children: React.ReactNode;
@@ -11,7 +12,7 @@ interface LayoutShellProps {
 
 function NavbarFallback() {
   return (
-    <header className="sticky top-0 z-50 flex h-14 w-full items-center justify-between border-b border-white/[0.08] bg-[#111318] px-3 sm:px-4" />
+    <header className="sticky top-0 z-50 flex h-14 w-full items-center justify-between border-b border-white/[0.08] bg-[#080808] px-3 sm:px-4" />
   );
 }
 
@@ -54,12 +55,14 @@ function LayoutShellContent({ children }: LayoutShellProps) {
   const effectiveMobileOpen = isMounted ? isMobileOpen : false;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#111318] text-white">
+    <div className="relative flex min-h-screen flex-col bg-[#080808] text-white">
+      <AnimatedBackground variant={isAuthPage ? "auth" : "app"} />
+
       {/* Top Fixed Navbar */}
       <Navbar onToggleSidebar={handleToggleSidebar} />
 
       {/* Main Body with Sidebar + Dynamic Content Viewport */}
-      <div className="flex flex-1">
+      <div className="relative z-10 flex flex-1">
         {!hideMainSidebar && (
           <Sidebar
             isCollapsed={effectiveCollapsed}
@@ -89,7 +92,7 @@ export default function LayoutShell({ children }: LayoutShellProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen flex-col bg-[#111318] text-white">
+        <div className="flex min-h-screen flex-col bg-[#080808] text-white">
           <NavbarFallback />
           <main className="flex-1">{children}</main>
         </div>

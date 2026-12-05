@@ -91,12 +91,61 @@ function validateDisplayName(raw, fallbackUsername = "") {
   return { valid: true, displayName: trimmed || fallbackUsername };
 }
 
+/**
+ * Generate a valid, unique CLIPOZA username from a display name or email prefix.
+ *
+ * @param {string} seedText
+ * @param {import("mongoose").Model} UserModel
+ * @returns {Promise<string>}
+ */
+async function generateUniqueUsername(seedText, UserModel) {
+  let base = String(seedText || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ".")
+    .replace(/[^a-z0-9._]/g, "")
+    .replace(/\.{2,}/g, ".")
+    .replace(/^\.+|\.+$/g, "");
+
+  if (base.length < USERNAME_MIN_LENGTH) {
+    base = `${base || "clipoza"}_user`;
+  }
+
+  base = base.slice(0, 22).replace(/^\.+|\.+$/g, "");
+  if (base.length < USERNAME_MIN_LENGTH) {
+    base = "clipoza.user";
+  }
+
+  if (!(await UserModel.exists({ username: base }))) {
+    return base;
+  }
+
+  for (let i = 1; i <= 25; i++) {
+    const suffix = `_${i}`;
+    const candidate = `${base.slice(0, USERNAME_MAX_LENGTH - suffix.length)}${suffix}`.replace(/^\.+/, "");
+    if (!(await UserModel.exists({ username: candidate }))) {
+      return candidate;
+    }
+  }
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const suffix = `_${Math.floor(1000 + Math.random() * 9000)}`;
+    const candidate = `${base.slice(0, USERNAME_MAX_LENGTH - suffix.length)}${suffix}`.replace(/^\.+/, "");
+    if (!(await UserModel.exists({ username: candidate }))) {
+      return candidate;
+    }
+  }
+
+  return `user_${Date.now().toString(36)}`.slice(0, USERNAME_MAX_LENGTH);
+}
+
 module.exports = {
   USERNAME_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
   DISPLAY_NAME_MAX_LENGTH,
   normalizeUsername,
   validateUsername,
-  validateDisplayName
+  validateDisplayName,
+  generateUniqueUsername
 };
 

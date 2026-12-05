@@ -443,7 +443,7 @@ function MessagesWorkspace() {
   if (authLoading) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#8B5CF6]" />
+        <Loader2 className="h-8 w-8 animate-spin text-[#FF1538]" />
       </div>
     );
   }
@@ -452,7 +452,7 @@ function MessagesWorkspace() {
   if (!isAuthenticated) {
     return (
       <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center p-6 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] mb-5">
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#FF1538]/20 text-[#FF1538] mb-5">
           <MessageCircle className="h-10 w-10" />
         </div>
         <h1 className="text-xl sm:text-2xl font-bold text-white">
@@ -463,7 +463,7 @@ function MessagesWorkspace() {
         </p>
         <Link
           href="/login?redirect=/messages"
-          className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 px-6 py-2.5 text-sm font-semibold text-white transition-opacity shadow-sm"
+          className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 px-6 py-2.5 text-sm font-semibold text-white transition-opacity shadow-sm"
         >
           <UserCircle className="h-5 w-5" />
           <span>Sign In</span>
@@ -481,7 +481,7 @@ function MessagesWorkspace() {
             role="dialog"
             aria-modal="true"
             aria-label="New message"
-            className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#1C1F29] shadow-2xl overflow-hidden"
+            className="w-full max-w-md rounded-2xl border border-white/[0.08] bg-[#121212] shadow-2xl overflow-hidden"
           >
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
               <h2 className="text-base font-bold text-white">New Message</h2>
@@ -504,7 +504,7 @@ function MessagesWorkspace() {
                   value={userSearchQuery}
                   onChange={(e) => setUserSearchQuery(e.target.value)}
                   placeholder="Search by @username or name..."
-                  className="w-full rounded-xl border border-white/10 bg-[#242631] pl-10 pr-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none"
+                  className="w-full rounded-xl border border-white/10 bg-[#151515] pl-10 pr-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none"
                 />
               </div>
 
@@ -518,7 +518,7 @@ function MessagesWorkspace() {
               <div className="max-h-72 overflow-y-auto space-y-1">
                 {searchingUsers ? (
                   <div className="flex items-center justify-center py-8 text-[#A1A1AA]">
-                    <Loader2 className="h-5 w-5 animate-spin text-[#8B5CF6]" />
+                    <Loader2 className="h-5 w-5 animate-spin text-[#FF1538]" />
                   </div>
                 ) : !userSearchQuery.trim() ? (
                   <p className="py-8 text-center text-xs text-[#A1A1AA]">
@@ -535,7 +535,7 @@ function MessagesWorkspace() {
                       type="button"
                       disabled={startingConvUserId === u._id}
                       onClick={() => handleStartChatWithUser(u._id)}
-                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[#242631] transition-colors cursor-pointer disabled:opacity-60"
+                      className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-[#151515] transition-colors cursor-pointer disabled:opacity-60"
                     >
                       <img
                         src={u.avatar || DEFAULT_AVATAR}
@@ -546,14 +546,14 @@ function MessagesWorkspace() {
                         <p className="truncate text-sm font-semibold text-white">
                           {u.displayName || u.username}
                         </p>
-                        <p className="truncate text-xs font-medium text-[#8B5CF6]">
+                        <p className="truncate text-xs font-medium text-[#FF1538]">
                           @{u.username}
                         </p>
                       </div>
                       {startingConvUserId === u._id ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-[#8B5CF6]" />
+                        <Loader2 className="h-4 w-4 animate-spin text-[#FF1538]" />
                       ) : (
-                        <span className="rounded-full bg-[#8B5CF6]/20 px-3 py-1 text-xs font-semibold text-[#A78BFA]">
+                        <span className="rounded-full bg-[#FF1538]/20 px-3 py-1 text-xs font-semibold text-[#FF4D6A]">
                           Chat
                         </span>
                       )}
@@ -567,10 +567,10 @@ function MessagesWorkspace() {
       )}
 
       {/* Main Split Inbox + Active Chat Shell */}
-      <div className="flex h-[calc(100vh-6rem)] min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1F29] shadow-2xl">
+      <div className="flex h-[calc(100vh-6rem)] min-h-[520px] overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121212] shadow-2xl">
         {/* ================= LEFT PANE: CONVERSATIONS INBOX ================= */}
         <aside
-          className={`w-full md:w-80 lg:w-96 shrink-0 flex-col border-r border-white/[0.08] bg-[#1C1F29] ${
+          className={`w-full md:w-80 lg:w-96 shrink-0 flex-col border-r border-white/[0.08] bg-[#121212] ${
             selectedConvId ? "hidden md:flex" : "flex"
           }`}
         >
@@ -587,7 +587,7 @@ function MessagesWorkspace() {
               data-testid="new-chat-button"
               onClick={() => setIsNewChatOpen(true)}
               aria-label="Start new chat"
-              className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+              className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
             >
               <SquarePen className="h-3.5 w-3.5" />
               <span>New Chat</span>
@@ -603,7 +603,7 @@ function MessagesWorkspace() {
                 value={convSearch}
                 onChange={(e) => setConvSearch(e.target.value)}
                 placeholder="Search conversations..."
-                className="w-full rounded-xl border border-white/10 bg-[#242631] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none"
               />
             </div>
           </div>
@@ -612,7 +612,7 @@ function MessagesWorkspace() {
           <div className="flex-1 overflow-y-auto divide-y divide-white/[0.04]">
             {inboxLoading ? (
               <div className="flex flex-col items-center justify-center py-16 text-[#A1A1AA] gap-2">
-                <Loader2 className="h-6 w-6 animate-spin text-[#8B5CF6]" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#FF1538]" />
                 <span className="text-xs">Loading inbox...</span>
               </div>
             ) : inboxError ? (
@@ -621,14 +621,14 @@ function MessagesWorkspace() {
                 <button
                   type="button"
                   onClick={loadConversations}
-                  className="rounded-full bg-[#242631] px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
+                  className="rounded-full bg-[#151515] px-4 py-1.5 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredConversations.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#242631] text-[#8B5CF6] mb-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#151515] text-[#FF1538] mb-3">
                   <MessageCircle className="h-6 w-6" />
                 </div>
                 <p className="text-sm font-semibold text-white">
@@ -643,7 +643,7 @@ function MessagesWorkspace() {
                   <button
                     type="button"
                     onClick={() => setIsNewChatOpen(true)}
-                    className="mt-4 rounded-full bg-[#242631] border border-white/10 px-4 py-1.5 text-xs font-semibold text-white hover:border-[#8B5CF6] cursor-pointer"
+                    className="mt-4 rounded-full bg-[#151515] border border-white/10 px-4 py-1.5 text-xs font-semibold text-white hover:border-[#FF1538] cursor-pointer"
                   >
                     Start a Chat
                   </button>
@@ -660,7 +660,7 @@ function MessagesWorkspace() {
                     onClick={() => selectConversation(conv._id)}
                     className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-[#242631] border-l-2 border-[#8B5CF6]"
+                        ? "bg-[#151515] border-l-2 border-[#FF1538]"
                         : "hover:bg-white/[0.04]"
                     }`}
                   >
@@ -680,7 +680,7 @@ function MessagesWorkspace() {
                           </span>
                         )}
                       </div>
-                      <p className="truncate text-[11px] font-medium text-[#8B5CF6]">
+                      <p className="truncate text-[11px] font-medium text-[#FF1538]">
                         @{peer.username}
                       </p>
                       <div className="mt-0.5 flex items-center justify-between gap-2">
@@ -694,7 +694,7 @@ function MessagesWorkspace() {
                           {conv.lastMessage?.text || "Start the conversation"}
                         </p>
                         {conv.unreadCount > 0 && (
-                          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-1.5 text-[10px] font-bold text-white">
+                          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-1.5 text-[10px] font-bold text-white">
                             {conv.unreadCount > 99 ? "99+" : conv.unreadCount}
                           </span>
                         )}
@@ -709,13 +709,13 @@ function MessagesWorkspace() {
 
         {/* ================= RIGHT PANE: ACTIVE CHAT ================= */}
         <section
-          className={`flex-1 flex-col bg-[#111318] min-w-0 ${
+          className={`flex-1 flex-col bg-[#080808]/60 backdrop-blur-[2px] min-w-0 ${
             selectedConvId ? "flex" : "hidden md:flex"
           }`}
         >
           {!selectedConvId || !activeConversation ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#1C1F29] border border-white/[0.08] text-[#8B5CF6] mb-4">
+              <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-[#121212] border border-white/[0.08] text-[#FF1538] mb-4">
                 <MessageCircle className="h-10 w-10" />
               </div>
               <h2 className="text-xl font-bold text-white">Your Messages</h2>
@@ -725,7 +725,7 @@ function MessagesWorkspace() {
               <button
                 type="button"
                 onClick={() => setIsNewChatOpen(true)}
-                className="mt-5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                className="mt-5 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 Send Message
               </button>
@@ -733,7 +733,7 @@ function MessagesWorkspace() {
           ) : (
             <>
               {/* Chat Header */}
-              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#1C1F29] px-4 py-3 shrink-0">
+              <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#121212] px-4 py-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <button
                     type="button"
@@ -756,11 +756,11 @@ function MessagesWorkspace() {
                       className="h-10 w-10 rounded-full object-cover border border-white/15 shrink-0"
                     />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white group-hover:text-[#8B5CF6] transition-colors">
+                      <p className="truncate text-sm font-bold text-white group-hover:text-[#FF1538] transition-colors">
                         {activeConversation.otherParticipant.displayName ||
                           activeConversation.otherParticipant.username}
                       </p>
-                      <p className="truncate text-xs font-medium text-[#8B5CF6]">
+                      <p className="truncate text-xs font-medium text-[#FF1538]">
                         @{activeConversation.otherParticipant.username}
                       </p>
                     </div>
@@ -776,7 +776,7 @@ function MessagesWorkspace() {
                       type="button"
                       onClick={handleLoadOlder}
                       disabled={loadingOlder}
-                      className="rounded-full border border-white/10 bg-[#1C1F29] px-4 py-1.5 text-xs font-semibold text-[#A1A1AA] hover:text-white cursor-pointer disabled:opacity-50"
+                      className="rounded-full border border-white/10 bg-[#121212] px-4 py-1.5 text-xs font-semibold text-[#A1A1AA] hover:text-white cursor-pointer disabled:opacity-50"
                     >
                       {loadingOlder ? "Loading..." : "Load earlier messages"}
                     </button>
@@ -785,7 +785,7 @@ function MessagesWorkspace() {
 
                 {msgsLoading ? (
                   <div className="flex h-full items-center justify-center py-12">
-                    <Loader2 className="h-7 w-7 animate-spin text-[#8B5CF6]" />
+                    <Loader2 className="h-7 w-7 animate-spin text-[#FF1538]" />
                   </div>
                 ) : msgsError ? (
                   <div className="p-6 text-center text-xs text-rose-400">
@@ -809,11 +809,11 @@ function MessagesWorkspace() {
                       <React.Fragment key={msg._id}>
                         {showUnreadDivider && (
                           <div className="my-3 flex items-center gap-3">
-                            <div className="h-px flex-1 bg-[#8B5CF6]/40" />
-                            <span className="rounded-full bg-[#8B5CF6]/20 px-3 py-0.5 text-[11px] font-semibold text-[#A78BFA]">
+                            <div className="h-px flex-1 bg-[#FF1538]/40" />
+                            <span className="rounded-full bg-[#FF1538]/20 px-3 py-0.5 text-[11px] font-semibold text-[#FF4D6A]">
                               New messages
                             </span>
-                            <div className="h-px flex-1 bg-[#8B5CF6]/40" />
+                            <div className="h-px flex-1 bg-[#FF1538]/40" />
                           </div>
                         )}
                         <div
@@ -824,8 +824,8 @@ function MessagesWorkspace() {
                           <div
                             className={`max-w-[78%] sm:max-w-[68%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap break-words leading-relaxed ${
                               isMine
-                                ? "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white rounded-br-sm"
-                                : "bg-[#242631] text-zinc-100 border border-white/[0.06] rounded-bl-sm"
+                                ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white rounded-br-sm"
+                                : "bg-[#151515] text-zinc-100 border border-white/[0.06] rounded-bl-sm"
                             }`}
                           >
                             {msg.text}
@@ -836,8 +836,8 @@ function MessagesWorkspace() {
                               <span className="inline-flex items-center gap-0.5">
                                 {msg.status === "seen" ? (
                                   <>
-                                    <CheckCheck className="h-3 w-3 text-[#8B5CF6]" />
-                                    <span className="text-[#A78BFA]">Seen</span>
+                                    <CheckCheck className="h-3 w-3 text-[#FF1538]" />
+                                    <span className="text-[#FF4D6A]">Seen</span>
                                   </>
                                 ) : msg.status === "delivered" ? (
                                   <>
@@ -862,7 +862,7 @@ function MessagesWorkspace() {
               </div>
 
               {/* Message Composer */}
-              <div className="border-t border-white/[0.08] bg-[#1C1F29] p-3 shrink-0">
+              <div className="border-t border-white/[0.08] bg-[#121212] p-3 shrink-0">
                 {sendError && (
                   <p className="mb-2 text-xs text-rose-400">{sendError}</p>
                 )}
@@ -874,14 +874,14 @@ function MessagesWorkspace() {
                     onKeyDown={handleComposerKeyDown}
                     placeholder={`Message @${activeConversation.otherParticipant.username}...`}
                     maxLength={2000}
-                    className="flex-1 resize-none rounded-2xl border border-white/10 bg-[#242631] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#8B5CF6] focus:outline-none max-h-32"
+                    className="flex-1 resize-none rounded-2xl border border-white/10 bg-[#151515] px-4 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:border-[#FF1538] focus:outline-none max-h-32"
                   />
                   <button
                     type="button"
                     onClick={handleSendMessage}
                     disabled={!draftText.trim() || sending}
                     aria-label="Send message"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
                   >
                     {sending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -904,7 +904,7 @@ export default function MessagesPage() {
     <Suspense
       fallback={
         <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#8B5CF6]" />
+          <Loader2 className="h-8 w-8 animate-spin text-[#FF1538]" />
         </div>
       }
     >

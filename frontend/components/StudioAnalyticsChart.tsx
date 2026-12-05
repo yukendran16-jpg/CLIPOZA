@@ -55,7 +55,7 @@ export default function StudioAnalyticsChart({
 
   if (!timeline || timeline.length === 0) {
     return (
-      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#111318]/60 text-sm text-[#A1A1AA]">
+      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-white/10 bg-[#080808]/60 text-sm text-[#A1A1AA]">
         No date points available in the selected range.
       </div>
     );
@@ -94,12 +94,12 @@ export default function StudioAnalyticsChart({
           {mode === "views" ? (
             <>
               <span className="inline-flex items-center gap-1.5 font-medium text-zinc-200">
-                <span className="h-2.5 w-2.5 rounded-xs bg-[#8B5CF6] inline-block" />
+                <span className="h-2.5 w-2.5 rounded-xs bg-[#FF1538] inline-block" />
                 Tracked Views (ViewEvent)
               </span>
               {showWatchEvents && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-[#A1A1AA]">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#EC4899] inline-block" />
+                  <span className="h-2.5 w-2.5 rounded-xs bg-[#A90020] inline-block" />
                   Recorded Watch Events (WatchHistory)
                 </span>
               )}
@@ -225,8 +225,8 @@ export default function StudioAnalyticsChart({
                     rx={2}
                     className={
                       isHovered
-                        ? "fill-[#A78BFA]"
-                        : "fill-[#8B5CF6]"
+                        ? "fill-[#FF4D6A]"
+                        : "fill-[#FF1538]"
                     }
                   >
                     <title>
@@ -244,8 +244,8 @@ export default function StudioAnalyticsChart({
                       rx={2}
                       className={
                         isHovered
-                          ? "fill-[#F472B6]"
-                          : "fill-[#EC4899]/85"
+                          ? "fill-[#FF6B81]"
+                          : "fill-[#A90020]/85"
                       }
                     >
                       <title>

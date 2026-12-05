@@ -479,6 +479,26 @@ export async function registerUser(
 }
 
 /**
+ * Authenticate or register via Google Identity Services ID token
+ * @param credential - Google ID token returned by GIS
+ * @returns Promise<AuthResponse>
+ */
+export async function googleAuthUser(
+  credential: string
+): Promise<AuthResponse> {
+  if (!credential || !credential.trim()) {
+    throw new ApiError("Google credential is required.", { status: 400 });
+  }
+
+  return requestJson<AuthResponse>(`${API_BASE_URL}/auth/google`, {
+    method: "POST",
+    body: { credential },
+    fallbackError: "Google authentication failed",
+    isAuthAction: true,
+  });
+}
+
+/**
  * Validate JWT token and retrieve currently authenticated user profile
  * @param token - Bearer JWT token
  * @returns Promise<CurrentUserResponse>

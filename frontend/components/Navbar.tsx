@@ -288,7 +288,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 w-full items-center justify-between border-b border-white/[0.08] bg-[#111318]/95 backdrop-blur-md px-3 sm:px-4">
+    <header className="sticky top-0 z-50 flex h-14 w-full items-center justify-between border-b border-white/[0.08] bg-[#080808]/95 backdrop-blur-md px-3 sm:px-4">
       {/* Left: Hamburger Menu & Brand Logo */}
       <div className="flex items-center gap-3 sm:gap-4">
         <button
@@ -299,30 +299,39 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           <Menu className="h-5 w-5" />
         </button>
 
-        <Link href="/" className="flex items-center group select-none">
-          <ClipozaLogo size="md" />
+        <Link
+          href="/"
+          className="relative flex items-center group select-none"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full bg-[#FF1538]/15 blur-lg opacity-70 transition-opacity duration-300 group-hover:opacity-100"
+          />
+          <span className="relative flex items-center drop-shadow-[0_0_8px_rgba(255,21,56,0.28)]">
+            <ClipozaLogo size="md" />
+          </span>
         </Link>
       </div>
 
       {/* Center: Search Bar & Mic */}
       <div className="flex flex-1 items-center justify-center max-w-[620px] mx-2 sm:mx-4">
         <form onSubmit={handleSearch} className="flex w-full items-center">
-          <div className="relative flex w-full items-center rounded-l-full border border-white/10 bg-[#1C1F29] px-3 sm:px-4 py-1.5 shadow-inner focus-within:border-[#8B5CF6] focus-within:ring-1 focus-within:ring-[#8B5CF6]">
+          <div className="relative flex w-full items-center rounded-l-full border border-white/10 bg-[#151515] px-3 sm:px-4 py-1.5 shadow-inner focus-within:border-[#FF1538] focus-within:ring-1 focus-within:ring-[#FF1538]">
             <Search className="mr-2 h-4 w-4 text-zinc-400 shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={voiceActive ? "Type or speak search..." : "Search videos..."}
-              className="w-full bg-transparent text-sm text-zinc-900 placeholder-zinc-500 outline-none dark:text-zinc-100"
+              placeholder={voiceActive ? "Type or speak search..." : "Search videos, creators and more..."}
+              className="w-full bg-transparent text-sm text-white placeholder-[#A1A1AA] outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={handleClear}
                 aria-label="Clear search query"
-                className="ml-1 mr-0.5 flex h-5 w-5 items-center justify-center rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                className="ml-1 mr-0.5 flex h-5 w-5 items-center justify-center rounded-full text-zinc-400 hover:text-white transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -331,9 +340,9 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           <button
             type="submit"
             aria-label="Search"
-            className="flex h-[38px] w-12 sm:w-16 items-center justify-center rounded-r-full border border-l-0 border-white/10 bg-[#242631] text-zinc-200 hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
+            className="flex h-[38px] w-12 sm:w-16 items-center justify-center rounded-r-full border border-l-0 border-white/10 bg-[#1A1A1A] text-white hover:bg-[#262626] hover:text-[#FF4D6A] transition-all duration-200 shrink-0 cursor-pointer"
           >
-            <Search className="h-4 w-4" />
+            <Search className="h-4 w-4 transition-transform duration-200 hover:scale-110" />
           </button>
         </form>
 
@@ -342,10 +351,10 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
           onClick={handleVoiceSearch}
           title="Search by voice or focus search"
           aria-label="Search with voice"
-          className={`ml-2 sm:ml-3 hidden sm:flex h-9 w-9 items-center justify-center rounded-full transition-colors shrink-0 cursor-pointer ${
+          className={`ml-2 sm:ml-3 hidden sm:flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 shrink-0 cursor-pointer ${
             voiceActive
-              ? "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white animate-pulse"
-              : "bg-[#242631] text-zinc-200 hover:bg-white/10"
+              ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white animate-pulse shadow-[0_0_16px_rgba(255,21,56,0.45)]"
+              : "bg-[#151515] border border-white/[0.08] text-zinc-200 hover:bg-[#222222] hover:border-[#FF1538]/40 hover:scale-105 hover:text-white"
           }`}
         >
           <Mic className="h-4 w-4" />
@@ -366,20 +375,20 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 }}
                 aria-label="Create upload menu"
                 aria-expanded={isCreateOpen}
-                className="flex items-center gap-1.5 rounded-full bg-[#242631] border border-white/[0.08] px-3 py-1.5 text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-colors shadow-2xs cursor-pointer"
+                className="flex items-center gap-1.5 rounded-full bg-[#151515] border border-white/[0.08] px-3 py-1.5 text-xs sm:text-sm font-medium text-white hover:bg-white/10 transition-colors shadow-2xs cursor-pointer"
               >
-                <Video className="h-4 w-4 text-[#8B5CF6]" />
+                <Video className="h-4 w-4 text-[#FF1538]" />
                 <span className="hidden sm:inline">Create</span>
               </button>
 
               {isCreateOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-[#1C1F29] border border-white/[0.08] shadow-xl py-1.5 z-50">
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-[#121212] border border-white/[0.08] shadow-xl py-1.5 z-50">
                   <Link
                     href="/upload"
                     onClick={() => setIsCreateOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.06] hover:text-white transition-colors"
                   >
-                    <Video className="h-4 w-4 text-[#8B5CF6]" />
+                    <Video className="h-4 w-4 text-[#FF1538]" />
                     <span>Upload Video</span>
                   </Link>
                   <Link
@@ -387,7 +396,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     onClick={() => setIsCreateOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.06] hover:text-white transition-colors"
                   >
-                    <Flame className="h-4 w-4 text-[#EC4899]" />
+                    <Flame className="h-4 w-4 text-[#A90020]" />
                     <span>Upload Short</span>
                   </Link>
                 </div>
@@ -404,7 +413,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
               {dmUnreadCount > 0 && (
                 <span
                   data-testid="dm-unread-badge"
-                  className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-1 text-[10px] font-bold text-white shadow-xs"
+                  className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-1 text-[10px] font-bold text-white shadow-xs"
                 >
                   {dmUnreadCount > 9 ? "9+" : dmUnreadCount}
                 </span>
@@ -418,11 +427,11 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                 onClick={handleToggleNotifications}
                 aria-label="Notifications"
                 aria-expanded={isNotifOpen}
-                className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+                className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-300 hover:bg-white/[0.08] hover:text-white hover:scale-105 transition-all duration-200 cursor-pointer"
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-1 text-[10px] font-bold text-white shadow-xs">
+                  <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gradient-to-r from-[#FF1538] to-[#EC4899] px-1 text-[10px] font-bold text-white shadow-[0_0_10px_rgba(255,21,56,0.7)] animate-pulse">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -430,7 +439,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
               {/* Notification Dropdown Panel */}
               {isNotifOpen && (
-                <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-full mt-2 w-[calc(100vw-1rem)] sm:w-96 max-w-[420px] rounded-2xl bg-[#1C1F29] border border-white/[0.08] shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col overflow-hidden">
+                <div className="fixed sm:absolute right-2 sm:right-0 top-14 sm:top-full mt-2 w-[calc(100vw-1rem)] sm:w-96 max-w-[420px] rounded-2xl bg-[#121212] border border-white/[0.08] shadow-2xl z-50 animate-in fade-in zoom-in-95 duration-100 flex flex-col overflow-hidden">
                   {/* Header */}
                   <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.08] shrink-0">
                     <div className="flex items-center gap-2">
@@ -438,7 +447,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                         Notifications
                       </span>
                       {unreadCount > 0 && (
-                        <span className="rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] px-2 py-0.5 text-[11px] font-semibold">
+                        <span className="rounded-full bg-[#FF1538]/20 text-[#FF4D6A] px-2 py-0.5 text-[11px] font-semibold">
                           {unreadCount} new
                         </span>
                       )}
@@ -450,7 +459,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                         onClick={handleMarkAllRead}
                         className="flex items-center gap-1 text-xs font-semibold text-[#A1A1AA] hover:text-white transition-colors cursor-pointer"
                       >
-                        <CheckCheck className="h-3.5 w-3.5 text-[#8B5CF6]" />
+                        <CheckCheck className="h-3.5 w-3.5 text-[#FF1538]" />
                         <span>Mark all read</span>
                       </button>
                     )}
@@ -460,7 +469,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   <div className="overflow-y-auto max-h-[380px] divide-y divide-white/[0.06]">
                     {notifLoading ? (
                       <div className="flex flex-col items-center justify-center py-12 text-[#A1A1AA] gap-2">
-                        <Loader2 className="h-6 w-6 animate-spin text-[#8B5CF6]" />
+                        <Loader2 className="h-6 w-6 animate-spin text-[#FF1538]" />
                         <span className="text-xs">Loading notifications...</span>
                       </div>
                     ) : notifError ? (
@@ -469,7 +478,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                       </div>
                     ) : notifications.length === 0 ? (
                       <div className="flex flex-col items-center justify-center py-12 px-6 text-center text-[#A1A1AA]">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#242631] text-[#A1A1AA] mb-3">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#151515] text-[#A1A1AA] mb-3">
                           <Bell className="h-6 w-6" />
                         </div>
                         <p className="font-semibold text-sm text-white">
@@ -492,14 +501,14 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                             className={`flex items-start gap-3 p-3 text-left transition-colors cursor-pointer ${
                               notif.isRead
                                 ? "hover:bg-white/[0.04] opacity-80"
-                                : "bg-[#8B5CF6]/10 hover:bg-[#8B5CF6]/15"
+                                : "bg-[#FF1538]/10 hover:bg-[#FF1538]/15"
                             }`}
                           >
                             {/* Unread Indicator Dot */}
                             <div className="pt-2 shrink-0">
                               <span
                                 className={`block h-2 w-2 rounded-full ${
-                                  notif.isRead ? "bg-transparent" : "bg-[#8B5CF6]"
+                                  notif.isRead ? "bg-transparent" : "bg-[#FF1538]"
                                 }`}
                               />
                             </div>
@@ -525,7 +534,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
 
                             {/* Video Thumbnail Preview if applicable */}
                             {notif.video?.thumbnailUrl && (
-                              <div className="relative aspect-video w-14 sm:w-16 shrink-0 overflow-hidden rounded-lg bg-[#111318] border border-white/[0.08]">
+                              <div className="relative aspect-video w-14 sm:w-16 shrink-0 overflow-hidden rounded-lg bg-[#080808] border border-white/[0.08]">
                                 <img
                                   src={notif.video.thumbnailUrl}
                                   alt={notif.video.title || "Video"}
@@ -545,14 +554,14 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
         )}
 
         {authLoading ? (
-          <div className="h-8 w-8 rounded-full bg-[#242631] animate-pulse" />
+          <div className="h-8 w-8 rounded-full bg-[#151515] animate-pulse" />
         ) : isAuthenticated && user ? (
           <div className="relative" ref={menuRef}>
             <button
               type="button"
               onClick={() => setIsMenuOpen((prev) => !prev)}
               aria-label="Open user menu"
-              className="flex items-center focus:outline-none rounded-full"
+              className="flex items-center focus:outline-none rounded-full p-[1.5px] bg-gradient-to-tr from-[#FF1538] via-pink-500 to-purple-500 hover:shadow-[0_0_14px_rgba(255,21,56,0.45)] transition-all duration-200"
             >
               <img
                 src={
@@ -560,13 +569,13 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                   "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=100&q=80"
                 }
                 alt={user.username || "User profile"}
-                className="h-8 w-8 rounded-full border border-white/15 object-cover cursor-pointer hover:ring-2 hover:ring-[#8B5CF6] transition-all"
+                className="h-8 w-8 rounded-full border border-[#080808] object-cover cursor-pointer"
               />
             </button>
 
             {/* Profile Dropdown Menu */}
             {isMenuOpen && (
-              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#1C1F29] border border-white/[0.08] shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-[#121212] border border-white/[0.08] shadow-xl py-2 z-50 animate-in fade-in zoom-in-95 duration-100">
                 {/* User Header */}
                 <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08]">
                   <img
@@ -581,7 +590,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     <p className="text-sm font-semibold text-white truncate">
                       {user.displayName || user.username}
                     </p>
-                    <p className="text-xs text-[#8B5CF6] font-medium truncate">
+                    <p className="text-xs text-[#FF1538] font-medium truncate">
                       @{user.username}
                     </p>
                     <p className="text-[11px] text-[#A1A1AA] truncate">
@@ -597,7 +606,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     onClick={() => setIsMenuOpen(false)}
                     className="flex items-center gap-3 px-4 py-2.5 text-sm text-zinc-200 hover:bg-white/[0.06] hover:text-white transition-colors"
                   >
-                    <Video className="h-4 w-4 text-[#8B5CF6]" />
+                    <Video className="h-4 w-4 text-[#FF1538]" />
                     <span>Upload video</span>
                   </Link>
                   <Link
@@ -633,7 +642,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
                     setIsMenuOpen(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#EC4899] hover:bg-[#EC4899]/10 transition-colors text-left font-medium cursor-pointer"
+                  className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#A90020] hover:bg-[#A90020]/10 transition-colors text-left font-medium cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign out</span>
@@ -644,7 +653,7 @@ export default function Navbar({ onToggleSidebar }: NavbarProps) {
         ) : (
           <Link
             href="/login"
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-sm shadow-[#8B5CF6]/20"
+            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-4 py-1.5 text-xs sm:text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-sm shadow-[#FF1538]/20"
           >
             <UserCircle className="h-4 w-4" />
             <span>Sign in</span>

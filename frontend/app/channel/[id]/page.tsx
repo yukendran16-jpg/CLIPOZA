@@ -405,7 +405,7 @@ function ChannelProfileContent() {
     : "Recently";
 
   return (
-    <div className="min-h-screen bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
+    <div className="min-h-screen bg-transparent text-zinc-100">
       {/* Decorative Channel Banner */}
       <div className="relative h-32 sm:h-48 md:h-56 lg:h-64 w-full overflow-hidden bg-gradient-to-r from-zinc-800 via-neutral-900 to-stone-900">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(220,38,38,0.18),transparent_50%)]" />
@@ -431,14 +431,14 @@ function ChannelProfileContent() {
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white">
                   {channel.displayName || channel.username}
                 </h1>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#8B5CF6]/20 text-[#A78BFA] text-[10px]">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FF1538]/20 text-[#FF4D6A] text-[10px]">
                   ✓
                 </span>
               </div>
 
               {/* Subtitle & Metadata */}
               <div className="mt-1 flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-1 text-sm text-[#A1A1AA]">
-                <span className="font-semibold text-[#8B5CF6]">
+                <span className="font-semibold text-[#FF1538]">
                   @{channel.username}
                 </span>
                 <span>•</span>
@@ -475,24 +475,24 @@ function ChannelProfileContent() {
             )}
 
             {authLoading ? (
-              <div className="h-9 w-32 rounded-full bg-[#242631] animate-pulse" />
+              <div className="h-9 w-32 rounded-full bg-[#151515] animate-pulse" />
             ) : isOwner ? (
               <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <span className="rounded-full bg-[#242631] border border-white/[0.08] px-4 py-2 text-xs sm:text-sm font-semibold text-[#A1A1AA]">
+                <span className="rounded-full bg-[#151515] border border-white/[0.08] px-4 py-2 text-xs sm:text-sm font-semibold text-[#A1A1AA]">
                   Your Channel
                 </span>
                 <button
                   type="button"
                   data-testid="customize-channel-button"
                   onClick={openEditModal}
-                  className="flex items-center gap-2 rounded-full bg-[#242631] hover:bg-white/10 text-white border border-white/10 px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                  className="flex items-center gap-2 rounded-full bg-[#151515] hover:bg-white/10 text-white border border-white/10 px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                 >
-                  <Edit3 className="h-4 w-4 text-[#8B5CF6]" />
+                  <Edit3 className="h-4 w-4 text-[#FF1538]" />
                   <span>Customize Channel</span>
                 </button>
                 <Link
                   href="/upload"
-                  className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-opacity shadow-sm"
+                  className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-opacity shadow-sm"
                 >
                   <Upload className="h-4 w-4" />
                   <span>Upload Video</span>
@@ -506,8 +506,8 @@ function ChannelProfileContent() {
                   disabled={isSubLoading}
                   className={`flex items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold transition-all shadow-xs ${
                     isSubscribed
-                      ? "bg-[#242631] hover:bg-white/10 text-zinc-200 border border-white/10"
-                      : "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white"
+                      ? "bg-[#151515] hover:bg-white/10 text-zinc-200 border border-white/10"
+                      : "bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white"
                   } ${
                     isSubLoading
                       ? "opacity-75 cursor-not-allowed"
@@ -531,12 +531,12 @@ function ChannelProfileContent() {
                   data-testid="channel-message-button"
                   onClick={handleStartMessage}
                   disabled={isStartingChat}
-                  className="flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#242631] px-5 py-2.5 text-sm font-semibold text-white hover:border-[#8B5CF6]/60 hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 rounded-full border border-white/15 bg-[#151515] px-5 py-2.5 text-sm font-semibold text-white hover:border-[#FF1538]/60 hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {isStartingChat ? (
-                    <Loader2 className="h-4 w-4 animate-spin text-[#8B5CF6]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#FF1538]" />
                   ) : (
-                    <MessageCircle className="h-4 w-4 text-[#8B5CF6]" />
+                    <MessageCircle className="h-4 w-4 text-[#FF1538]" />
                   )}
                   <span>Message</span>
                 </button>
@@ -557,7 +557,7 @@ function ChannelProfileContent() {
           >
             Videos ({videos.length})
             {activeTab === "videos" && (
-              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] rounded-full" />
+              <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#FF1538] to-[#A90020] rounded-full" />
             )}
           </button>
 
@@ -665,7 +665,7 @@ function ChannelProfileContent() {
       {/* Guest Sign-In Modal */}
       {showSignInModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08]">
+          <div className="relative w-full max-w-md rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08]">
             <button
               onClick={() => setShowSignInModal(false)}
               className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors"
@@ -692,7 +692,7 @@ function ChannelProfileContent() {
               <div className="mt-6 flex w-full flex-col gap-2.5">
                 <Link
                   href={`/login?redirect=/channel/${channelId}`}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white py-2.5 text-sm font-semibold transition-opacity"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white py-2.5 text-sm font-semibold transition-opacity"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>Sign In</span>
@@ -778,7 +778,7 @@ function ChannelProfileContent() {
                   placeholder="Your Name"
                   value={editDisplayName}
                   onChange={(e) => setEditDisplayName(e.target.value)}
-                  className="w-full rounded-xl border border-white/10 bg-[#242631] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors"
+                  className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors"
                 />
               </div>
 
@@ -793,7 +793,7 @@ function ChannelProfileContent() {
                   </span>
                 </div>
                 <div className="relative">
-                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs sm:text-sm font-semibold text-[#8B5CF6]">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-xs sm:text-sm font-semibold text-[#FF1538]">
                     @
                   </span>
                   <input
@@ -804,7 +804,7 @@ function ChannelProfileContent() {
                     placeholder="channel.handle"
                     value={editUsername}
                     onChange={(e) => setEditUsername(e.target.value)}
-                    className="w-full rounded-xl border border-white/10 bg-[#242631] pl-8 pr-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors"
+                    className="w-full rounded-xl border border-white/10 bg-[#151515] pl-8 pr-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors"
                   />
                 </div>
               </div>
@@ -815,7 +815,7 @@ function ChannelProfileContent() {
                   Channel Avatar
                 </label>
                 <div className="flex items-center gap-4">
-                  <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/15 shadow-sm bg-[#242631]">
+                  <div className="relative h-16 w-16 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/15 shadow-sm bg-[#151515]">
                     <img
                       src={editAvatar.trim() || channel.avatar || fallbackAvatar}
                       alt="Avatar Preview"
@@ -832,7 +832,7 @@ function ChannelProfileContent() {
                       value={editAvatar}
                       onChange={(e) => setEditAvatar(e.target.value)}
                       maxLength={1000}
-                      className="w-full rounded-xl border border-white/10 bg-[#242631] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors"
+                      className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors"
                     />
                     <p className="mt-1 text-[11px] text-[#A1A1AA]">
                       Enter an image URL (Unsplash, Cloudinary, Imgur, etc.)
@@ -850,7 +850,7 @@ function ChannelProfileContent() {
                   <span
                     className={`text-[11px] ${
                       editDescription.length > 900
-                        ? "text-[#EC4899] font-bold"
+                        ? "text-[#A90020] font-bold"
                         : "text-[#A1A1AA]"
                     }`}
                   >
@@ -863,7 +863,7 @@ function ChannelProfileContent() {
                   value={editDescription}
                   onChange={(e) => setEditDescription(e.target.value)}
                   maxLength={1000}
-                  className="w-full rounded-xl border border-white/10 bg-[#242631] p-3 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors resize-none leading-relaxed"
+                  className="w-full rounded-xl border border-white/10 bg-[#151515] p-3 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors resize-none leading-relaxed"
                 />
               </div>
 
@@ -883,7 +883,7 @@ function ChannelProfileContent() {
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity disabled:opacity-50 shadow-xs cursor-pointer"
+                  className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity disabled:opacity-50 shadow-xs cursor-pointer"
                 >
                   {isSaving ? (
                     <>
@@ -906,7 +906,7 @@ function ChannelProfileContent() {
 // Shimmer Skeleton for channel loading
 function ChannelPageSkeleton() {
   return (
-    <div className="min-h-screen bg-[#111318] animate-pulse">
+    <div className="min-h-screen bg-[#080808] animate-pulse">
       {/* Banner Skeleton */}
       <div className="h-32 sm:h-48 md:h-56 lg:h-64 w-full bg-zinc-200 dark:bg-zinc-800" />
 

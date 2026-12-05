@@ -37,30 +37,30 @@ function WatchPageSkeleton() {
       <div className="flex flex-col lg:flex-row gap-6">
         {/* Main Video Column Skeleton */}
         <div className="flex-1 min-w-0 animate-pulse">
-          <div className="aspect-video w-full rounded-2xl bg-[#242631]" />
-          <div className="mt-4 h-6 w-3/4 rounded-md bg-[#242631]" />
+          <div className="aspect-video w-full rounded-2xl bg-[#151515]" />
+          <div className="mt-4 h-6 w-3/4 rounded-md bg-[#151515]" />
           <div className="mt-4 flex items-center justify-between border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-[#242631]" />
+              <div className="h-10 w-10 rounded-full bg-[#151515]" />
               <div className="space-y-2">
-                <div className="h-4 w-28 rounded bg-[#242631]" />
-                <div className="h-3 w-20 rounded bg-[#242631]" />
+                <div className="h-4 w-28 rounded bg-[#151515]" />
+                <div className="h-3 w-20 rounded bg-[#151515]" />
               </div>
             </div>
-            <div className="h-9 w-24 rounded-full bg-[#242631]" />
+            <div className="h-9 w-24 rounded-full bg-[#151515]" />
           </div>
-          <div className="mt-4 h-24 w-full rounded-xl bg-[#242631]" />
+          <div className="mt-4 h-24 w-full rounded-xl bg-[#151515]" />
         </div>
 
         {/* Related Videos Column Skeleton */}
         <div className="w-full lg:w-[380px] xl:w-[420px] shrink-0 space-y-4 animate-pulse">
-          <div className="h-5 w-32 rounded bg-[#242631] mb-3" />
+          <div className="h-5 w-32 rounded bg-[#151515] mb-3" />
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={i} className="flex gap-3">
-              <div className="aspect-video w-36 sm:w-40 rounded-xl bg-[#242631] shrink-0" />
+              <div className="aspect-video w-36 sm:w-40 rounded-xl bg-[#151515] shrink-0" />
               <div className="flex-1 space-y-2 py-1">
-                <div className="h-3.5 w-full rounded bg-[#242631]" />
-                <div className="h-3 w-2/3 rounded bg-[#242631]" />
+                <div className="h-3.5 w-full rounded bg-[#151515]" />
+                <div className="h-3 w-2/3 rounded bg-[#151515]" />
               </div>
             </div>
           ))}
@@ -483,7 +483,7 @@ function WatchContent() {
                   >
                     <span>{video.owner?.displayName || channelName}</span>
                     {video.owner?.username && (
-                      <span className="text-xs font-medium text-[#8B5CF6]">
+                      <span className="text-xs font-medium text-[#FF1538]">
                         @{video.owner.username}
                       </span>
                     )}
@@ -512,8 +512,8 @@ function WatchContent() {
                     disabled={isSubLoading}
                     className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
                       isSubscribed
-                        ? "bg-[#242631] hover:bg-white/10 text-zinc-200 border border-white/10"
-                        : "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white shadow-sm shadow-[#8B5CF6]/20"
+                        ? "bg-[#151515] hover:bg-white/10 text-zinc-200 border border-white/10"
+                        : "bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white shadow-sm shadow-[#FF1538]/20"
                     } ${
                       isSubLoading
                         ? "opacity-75 cursor-not-allowed"
@@ -548,7 +548,7 @@ function WatchContent() {
             <div className="flex items-center gap-2">
               {/* Like / Dislike Pill Group with Notification Popup */}
               <div className="relative">
-                <div className="flex items-center rounded-full bg-[#242631] border border-white/[0.08] overflow-hidden shadow-2xs">
+                <div className="flex items-center rounded-full bg-[#151515] border border-white/[0.08] overflow-hidden shadow-2xs">
                   <button
                     type="button"
                     onClick={handleLikeToggle}
@@ -556,13 +556,13 @@ function WatchContent() {
                     title={isLiked ? "Unlike" : "I like this"}
                     className={`flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors border-r border-white/10 ${
                       isLiked
-                        ? "text-[#A78BFA] font-semibold bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/30"
+                        ? "text-[#FF4D6A] font-semibold bg-[#FF1538]/20 hover:bg-[#FF1538]/30"
                         : "text-zinc-200 hover:bg-white/[0.08]"
                     } ${isLikeLoading ? "opacity-75 cursor-not-allowed" : "cursor-pointer"}`}
                   >
                     <ThumbsUp
                       className={`h-4 w-4 transition-transform ${
-                        isLiked ? "fill-[#8B5CF6] text-[#8B5CF6] scale-110" : ""
+                        isLiked ? "fill-[#FF1538] text-[#FF1538] scale-110" : ""
                       }`}
                     />
                     <span>
@@ -605,7 +605,7 @@ function WatchContent() {
               <button
                 type="button"
                 onClick={handleShare}
-                className="flex items-center gap-1.5 rounded-full bg-[#242631] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 rounded-full bg-[#151515] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
               >
                 {copied ? (
                   <>
@@ -626,7 +626,7 @@ function WatchContent() {
               <button
                 type="button"
                 onClick={() => setIsSaveModalOpen(true)}
-                className="flex items-center gap-1.5 rounded-full bg-[#242631] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 rounded-full bg-[#151515] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
               >
                 <Bookmark className="h-4 w-4" />
                 <span>Save</span>
@@ -635,7 +635,7 @@ function WatchContent() {
           </div>
 
           {/* Description Drawer Box */}
-          <div className="mt-4 rounded-2xl bg-[#1C1F29] border border-white/[0.08] p-4 text-sm transition-all shadow-2xs">
+          <div className="mt-4 rounded-2xl bg-[#121212] border border-white/[0.08] p-4 text-sm transition-all shadow-2xs">
             <div className="flex flex-wrap items-center gap-2 font-semibold text-white">
               <span>{formatViews(video.views)}</span>
               <span>•</span>
@@ -643,7 +643,7 @@ function WatchContent() {
               {video.category && (
                 <>
                   <span>•</span>
-                  <span className="rounded bg-[#242631] border border-white/[0.08] px-2 py-0.5 text-xs font-semibold text-[#8B5CF6]">
+                  <span className="rounded bg-[#151515] border border-white/[0.08] px-2 py-0.5 text-xs font-semibold text-[#FF1538]">
                     #{video.category}
                   </span>
                 </>
@@ -676,7 +676,7 @@ function WatchContent() {
         {/* ================= RIGHT: RELATED VIDEOS FEED ================= */}
         <aside className="w-full lg:w-[380px] xl:w-[420px] shrink-0">
           <h3 className="font-bold text-base text-white mb-3.5 flex items-center gap-2">
-            <Film className="h-4 w-4 text-[#8B5CF6]" />
+            <Film className="h-4 w-4 text-[#FF1538]" />
             Related Videos
           </h3>
 

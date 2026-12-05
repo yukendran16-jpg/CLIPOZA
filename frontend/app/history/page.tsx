@@ -257,7 +257,7 @@ function HistoryPageContent() {
               </p>
               <Link
                 href="/"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
               >
                 <Film className="h-4 w-4" />
                 <span>Explore Videos</span>
@@ -388,7 +388,7 @@ function HistoryPageContent() {
                 value={searchFilter}
                 onChange={(e) => setSearchFilter(e.target.value)}
                 placeholder="Search watch history"
-                className="w-full rounded-full border border-white/10 bg-[#1C1F29] pl-10 pr-9 py-2 text-sm text-white placeholder-[#A1A1AA] outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-all"
+                className="w-full rounded-full border border-white/10 bg-[#121212] pl-10 pr-9 py-2 text-sm text-white placeholder-[#A1A1AA] outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-all"
               />
               {searchFilter && (
                 <button
@@ -402,7 +402,7 @@ function HistoryPageContent() {
             </div>
 
             {/* Actions Card */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 space-y-4 shadow-2xs">
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121212] p-5 space-y-4 shadow-2xs">
               <h3 className="text-sm font-bold text-zinc-900 dark:text-white uppercase tracking-wider">
                 History Controls
               </h3>
@@ -423,7 +423,7 @@ function HistoryPageContent() {
       {/* Confirmation Modal for Clearing History */}
       {showClearModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08]">
+          <div className="relative w-full max-w-md rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08]">
             <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
               Clear watch history?
             </h3>

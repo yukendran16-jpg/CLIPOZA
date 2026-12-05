@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   register,
   login,
+  googleAuth,
   getMe,
   getChannelProfile,
   updateProfile,
@@ -13,6 +14,7 @@ const { protect } = require("../middleware/authMiddleware");
 // Public endpoints
 router.post("/register", register);
 router.post("/login", login);
+router.post("/google", googleAuth);
 router.get("/users/search", searchUsers);
 router.get("/channel/:id", getChannelProfile);
 

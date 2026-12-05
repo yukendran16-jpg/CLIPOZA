@@ -393,7 +393,7 @@ export default function UploadPage() {
                   : "border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 bg-zinc-50/60 dark:bg-zinc-900/50"
               }`}
             >
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#8B5CF6]/20 text-[#8B5CF6] mb-4 shadow-xs">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#FF1538]/20 text-[#FF1538] mb-4 shadow-xs">
                 <Upload className="h-8 w-8" />
               </div>
               <p className="text-base font-semibold text-zinc-900 dark:text-white">
@@ -493,7 +493,7 @@ export default function UploadPage() {
               value={title}
               disabled={isUploading}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#242631] px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors disabled:opacity-60"
+              className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors disabled:opacity-60"
             />
           </div>
 
@@ -514,7 +514,7 @@ export default function UploadPage() {
               value={description}
               disabled={isUploading}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-white/10 bg-[#242631] p-3 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors resize-none disabled:opacity-60"
+              className="w-full rounded-xl border border-white/10 bg-[#151515] p-3 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors resize-none disabled:opacity-60"
             />
           </div>
 
@@ -529,7 +529,7 @@ export default function UploadPage() {
                 value={category}
                 disabled={isUploading}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#242631] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors disabled:opacity-60 cursor-pointer"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors disabled:opacity-60 cursor-pointer"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -550,7 +550,7 @@ export default function UploadPage() {
                 value={tags}
                 disabled={isUploading}
                 onChange={(e) => setTags(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-[#242631] px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6] focus:ring-1 focus:ring-[#8B5CF6] transition-colors disabled:opacity-60"
+                className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2.5 text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors disabled:opacity-60"
               />
             </div>
           </div>
@@ -654,9 +654,9 @@ export default function UploadPage() {
             </div>
 
             {/* Progress Bar */}
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#242631]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#151515]">
               <div
-                className="h-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-300 rounded-full"
+                className="h-full bg-gradient-to-r from-[#FF1538] to-[#A90020] transition-all duration-300 rounded-full"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
@@ -676,7 +676,7 @@ export default function UploadPage() {
           <button
             type="submit"
             disabled={isUploading || !videoFile || !title.trim()}
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-xs sm:text-sm font-semibold transition-opacity shadow-sm shadow-[#8B5CF6]/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-xs sm:text-sm font-semibold transition-opacity shadow-sm shadow-[#FF1538]/20 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isUploading ? (
               <>

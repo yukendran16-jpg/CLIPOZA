@@ -292,7 +292,7 @@ function PlaylistDetailContent() {
           <div
             role="dialog"
             aria-modal="true"
-            className="w-full max-w-md rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08]"
+            className="w-full max-w-md rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08]"
           >
             <h3 className="text-lg font-bold text-zinc-900 dark:text-white">
               Delete playlist
@@ -313,7 +313,7 @@ function PlaylistDetailContent() {
                 type="button"
                 onClick={handleDeletePlaylist}
                 disabled={isDeleting}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
+                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF1538] to-[#A90020] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
               >
                 {isDeleting ? (
                   <>

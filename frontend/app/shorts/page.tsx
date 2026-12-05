@@ -47,8 +47,8 @@ const FALLBACK_AVATAR =
 
 function ShortsSkeleton() {
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] items-center justify-center bg-[#111318] p-4 animate-pulse">
-      <div className="relative aspect-[9/16] h-full max-h-[820px] w-full max-w-[420px] rounded-2xl bg-[#242631]" />
+    <div className="flex h-[calc(100vh-3.5rem)] items-center justify-center bg-[#080808] p-4 animate-pulse">
+      <div className="relative aspect-[9/16] h-full max-h-[820px] w-full max-w-[420px] rounded-2xl bg-[#151515]" />
     </div>
   );
 }
@@ -436,7 +436,7 @@ function ShortsFeedWorkspace() {
         <button
           type="button"
           onClick={() => loadShortsPage(1, false)}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity cursor-pointer"
+          className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity cursor-pointer"
         >
           <RefreshCw className="h-4 w-4" />
           <span>Try Again</span>
@@ -448,7 +448,7 @@ function ShortsFeedWorkspace() {
   if (shorts.length === 0) {
     return (
       <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center p-6 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#242631] text-[#8B5CF6] mb-5">
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-[#151515] text-[#FF1538] mb-5">
           <Flame className="h-10 w-10" />
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">
@@ -460,7 +460,7 @@ function ShortsFeedWorkspace() {
         <div className="mt-6 flex items-center gap-3">
           <Link
             href="/upload/shorts"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
           >
             <Upload className="h-4 w-4" />
             <span>Upload a Short</span>
@@ -494,7 +494,7 @@ function ShortsFeedWorkspace() {
       onWheel={handleWheel}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className={`relative flex h-[calc(100vh-3.5rem)] w-full items-center justify-center bg-[#111318] overflow-hidden px-2 py-3 sm:px-6 ${
+      className={`relative flex h-[calc(100vh-3.5rem)] w-full items-center justify-center bg-transparent overflow-hidden px-2 py-3 sm:px-6 ${
         showComments ? "" : "touch-none overscroll-y-contain"
       }`}
     >
@@ -569,7 +569,7 @@ function ShortsFeedWorkspace() {
 
                 <Link
                   href="/upload/shorts"
-                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs hover:bg-[#8B5CF6] transition-colors"
+                  className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-xs hover:bg-[#FF1538] transition-colors"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   <span>Upload Short</span>
@@ -690,8 +690,8 @@ function ShortsFeedWorkspace() {
                 <span
                   className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
                     activeLikes.liked
-                      ? "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white"
-                      : "bg-[#242631] text-white group-hover:bg-white/15"
+                      ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                      : "bg-[#151515] text-white group-hover:bg-white/15"
                   }`}
                 >
                   <ThumbsUp
@@ -752,10 +752,10 @@ function ShortsFeedWorkspace() {
 
         {/* ================= COMMENTS DRAWER (DESKTOP SIDE / MOBILE SHEET) ================= */}
         {showComments && activeShort && (
-          <aside className="fixed inset-x-0 bottom-0 z-40 h-[72vh] rounded-t-3xl border-t border-white/[0.08] bg-[#1C1F29] shadow-2xl lg:static lg:h-full lg:max-h-[840px] lg:w-[400px] lg:rounded-2xl lg:border flex flex-col overflow-hidden">
+          <aside className="fixed inset-x-0 bottom-0 z-40 h-[72vh] rounded-t-3xl border-t border-white/[0.08] bg-[#121212] shadow-2xl lg:static lg:h-full lg:max-h-[840px] lg:w-[400px] lg:rounded-2xl lg:border flex flex-col overflow-hidden">
             <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5 shrink-0">
               <div className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-[#8B5CF6]" />
+                <MessageSquare className="h-4 w-4 text-[#FF1538]" />
                 <h2 className="text-sm font-bold text-white">
                   Comments
                 </h2>

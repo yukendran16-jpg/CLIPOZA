@@ -1,13 +1,17 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
+const { OAuth2Client } = require("google-auth-library");
 const User = require("../models/User");
 const Subscription = require("../models/Subscription");
 const {
   normalizeUsername,
   validateUsername,
-  validateDisplayName
+  validateDisplayName,
+  generateUniqueUsername
 } = require("../utils/usernameUtils");
+
+const googleOAuthClient = new OAuth2Client();
 
 const DEFAULT_AVATAR_URL =
   "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=150&q=80";
@@ -215,6 +219,13 @@ const login = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password."
+      });
+    }
+
+    if (!user.password) {
+      return res.status(401).json({
+        success: false,
+        message: "This account uses Google Sign-In. Please continue with Google."
       });
     }
 
@@ -536,9 +547,176 @@ const searchUsers = async (req, res) => {
   }
 };
 
+/**
+ * Verify a Google ID token using Google's official OAuth2Client.
+ * @param {string} idToken
+ * @param {string} audience
+ */
+const verifyGoogleIdToken = async (idToken, audience) => {
+  const ticket = await googleOAuthClient.verifyIdToken({
+    idToken,
+    audience
+  });
+  return ticket.getPayload();
+};
+
+/**
+ * @desc    Authenticate or register a user via Google Identity Services ID token
+ * @route   POST /api/auth/google
+ * @access  Public
+ */
+const googleAuth = async (req, res) => {
+  try {
+    const { credential } = req.body || {};
+
+    if (typeof credential !== "string" || !credential.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Google ID token credential is required."
+      });
+    }
+
+    const googleClientId = process.env.GOOGLE_CLIENT_ID;
+    if (!googleClientId || !googleClientId.trim()) {
+      return res.status(503).json({
+        success: false,
+        message: "Google Sign-In is not configured on the server."
+      });
+    }
+
+    let payload;
+    try {
+      payload = await module.exports.verifyGoogleIdToken(
+        credential.trim(),
+        googleClientId.trim()
+      );
+    } catch (verifyErr) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid or expired Google credential."
+      });
+    }
+
+    if (!payload || !payload.sub || !payload.email) {
+      return res.status(401).json({
+        success: false,
+        message: "Google token payload is missing required identity fields."
+      });
+    }
+
+    if (payload.email_verified !== true) {
+      return res.status(401).json({
+        success: false,
+        message: "Your Google email address must be verified before signing in."
+      });
+    }
+
+    // Validate audience explicitly as an extra safeguard
+    if (payload.aud !== googleClientId.trim()) {
+      return res.status(401).json({
+        success: false,
+        message: "Google token audience mismatch."
+      });
+    }
+
+    const googleSub = String(payload.sub).trim();
+    const verifiedEmail = String(payload.email).trim().toLowerCase();
+    const googleName =
+      typeof payload.name === "string" ? payload.name.trim().slice(0, 50) : "";
+    const googlePicture =
+      typeof payload.picture === "string" && /^https?:\/\/.+/i.test(payload.picture.trim())
+        ? payload.picture.trim().slice(0, 1000)
+        : "";
+
+    // Find existing user by Google sub OR verified email (prevent duplicate accounts)
+    let user = await User.findOne({
+      $or: [{ googleId: googleSub }, { email: verifiedEmail }]
+    });
+
+    let isNewUser = false;
+
+    if (user) {
+      // Do not allow linking if this email is already bound to a different Google account
+      if (user.googleId && user.googleId !== googleSub) {
+        return res.status(409).json({
+          success: false,
+          message: "This email is already linked to another Google account."
+        });
+      }
+
+      // Safely link googleId without overwriting existing password, username, or authProvider
+      let changed = false;
+      if (!user.googleId) {
+        user.googleId = googleSub;
+        changed = true;
+      }
+      if ((!user.displayName || !user.displayName.trim()) && googleName) {
+        user.displayName = googleName;
+        changed = true;
+      }
+      if ((!user.avatar || user.avatar === DEFAULT_AVATAR_URL) && googlePicture) {
+        user.avatar = googlePicture;
+        changed = true;
+      }
+      if (changed) {
+        await user.save();
+      }
+    } else {
+      isNewUser = true;
+      const seed = googleName || verifiedEmail.split("@")[0];
+      const uniqueUsername = await generateUniqueUsername(seed, User);
+
+      user = await User.create({
+        username: uniqueUsername,
+        displayName: googleName || uniqueUsername,
+        email: verifiedEmail,
+        authProvider: "google",
+        googleId: googleSub,
+        ...(googlePicture ? { avatar: googlePicture } : {})
+      });
+    }
+
+    const token = generateToken(user._id);
+
+    return res.status(isNewUser ? 201 : 200).json({
+      success: true,
+      isNewUser,
+      message: isNewUser
+        ? "Account created with Google successfully."
+        : "Signed in with Google successfully.",
+      token,
+      user: {
+        _id: user._id,
+        username: user.username,
+        displayName: user.displayName || user.username,
+        email: user.email,
+        avatar: user.avatar,
+        channelDescription: user.channelDescription || "",
+        subscribersCount: user.subscribersCount || 0,
+        createdAt: user.createdAt
+      }
+    });
+  } catch (error) {
+    const dupMsg = getDuplicateKeyMessage(error);
+    if (dupMsg) {
+      return res.status(409).json({
+        success: false,
+        message: dupMsg
+      });
+    }
+    console.error("Google Auth Error:", error.message);
+    return res.status(500).json({
+      success: false,
+      message: "Server error occurred during Google authentication."
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
+  googleAuth,
+  verifyGoogleIdToken,
   getMe,
   getChannelProfile,
   updateProfile,

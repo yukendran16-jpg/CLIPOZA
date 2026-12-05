@@ -36,8 +36,24 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, "Password is required"],
+      required: [
+        function () {
+          return this.authProvider !== "google";
+        },
+        "Password is required"
+      ],
       minLength: [6, "Password must be at least 6 characters long"]
+    },
+    authProvider: {
+      type: String,
+      enum: ["local", "google"],
+      default: "local"
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      index: true
     },
     avatar: {
       type: String,

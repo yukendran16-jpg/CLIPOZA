@@ -521,7 +521,7 @@ function StudioAnalyticsWorkspace() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-4 shadow-2xs flex flex-col justify-between"
+                  className="rounded-2xl border border-white/[0.08] bg-[#121212] p-4 shadow-2xs flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
@@ -548,7 +548,7 @@ function StudioAnalyticsWorkspace() {
 
           {/* 2. Daily Views & Engagement Chart + Honest Data Notes */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <section className="lg:col-span-2 rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 shadow-2xs space-y-4">
+            <section className="lg:col-span-2 rounded-2xl border border-white/[0.08] bg-[#121212] p-5 shadow-2xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.08] pb-3">
                 <div>
                   <h2 className="text-base font-bold text-white">
@@ -563,13 +563,13 @@ function StudioAnalyticsWorkspace() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex rounded-xl border border-white/10 bg-[#242631] p-0.5 text-xs">
+                  <div className="inline-flex rounded-xl border border-white/10 bg-[#151515] p-0.5 text-xs">
                     <button
                       type="button"
                       onClick={() => setChartMode("views")}
                       className={`rounded-lg px-3 py-1 font-semibold cursor-pointer ${
                         chartMode === "views"
-                          ? "bg-[#8B5CF6] text-white"
+                          ? "bg-[#FF1538] text-white"
                           : "text-[#A1A1AA] hover:text-white"
                       }`}
                     >
@@ -580,7 +580,7 @@ function StudioAnalyticsWorkspace() {
                       onClick={() => setChartMode("engagement")}
                       className={`rounded-lg px-3 py-1 font-semibold cursor-pointer ${
                         chartMode === "engagement"
-                          ? "bg-[#8B5CF6] text-white"
+                          ? "bg-[#FF1538] text-white"
                           : "text-[#A1A1AA] hover:text-white"
                       }`}
                     >
@@ -647,7 +647,7 @@ function StudioAnalyticsWorkspace() {
 
             {/* Right Column: Date-Filtered Snapshot & Subscriber Transparency */}
             <div className="space-y-6">
-              <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-5 shadow-2xs space-y-4">
+              <section className="rounded-2xl border border-white/[0.08] bg-[#121212] p-5 shadow-2xs space-y-4">
                 <div className="border-b border-zinc-100 dark:border-zinc-800 pb-3">
                   <h2 className="text-base font-bold text-zinc-900 dark:text-white">
                     {activeRangeLabel} breakdown
@@ -732,7 +732,7 @@ function StudioAnalyticsWorkspace() {
           {/* 3. Top Performing & Recent Videos Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Top Performing Videos */}
-            <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] shadow-2xs overflow-hidden">
+            <section className="rounded-2xl border border-white/[0.08] bg-[#121212] shadow-2xs overflow-hidden">
               <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <Trophy className="h-4 w-4 text-amber-500" />
@@ -788,7 +788,7 @@ function StudioAnalyticsWorkspace() {
             </section>
 
             {/* Recent Videos Performance */}
-            <section className="rounded-2xl border border-white/[0.08] bg-[#1C1F29] shadow-2xs overflow-hidden">
+            <section className="rounded-2xl border border-white/[0.08] bg-[#121212] shadow-2xs overflow-hidden">
               <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 dark:border-zinc-800">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-blue-500" />

@@ -88,7 +88,7 @@ export default function SaveToPlaylistModal({
         <div
           role="dialog"
           aria-modal="true"
-          className="relative w-full max-w-sm rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08]"
+          className="relative w-full max-w-sm rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08]"
         >
           <button
             type="button"
@@ -98,7 +98,7 @@ export default function SaveToPlaylistModal({
             <X className="h-5 w-5" />
           </button>
 
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#8B5CF6]/20 text-[#8B5CF6] mb-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FF1538]/20 text-[#FF1538] mb-4">
             <Clock className="h-6 w-6" />
           </div>
 
@@ -112,7 +112,7 @@ export default function SaveToPlaylistModal({
           <div className="mt-6 flex flex-col gap-2">
             <Link
               href={`/login?redirect=/watch/${videoId}`}
-              className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-xs"
+              className="flex items-center justify-center rounded-xl bg-gradient-to-r from-[#FF1538] to-[#A90020] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-xs"
             >
               Sign In
             </Link>
@@ -250,7 +250,7 @@ export default function SaveToPlaylistModal({
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-sm rounded-2xl bg-[#1C1F29] p-5 shadow-2xl border border-white/[0.08] transition-all"
+        className="relative w-full max-w-sm rounded-2xl bg-[#121212] p-5 shadow-2xl border border-white/[0.08] transition-all"
       >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
@@ -313,7 +313,7 @@ export default function SaveToPlaylistModal({
                     <div
                       className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                         inPlaylist
-                          ? "bg-[#8B5CF6] border-[#8B5CF6] text-white"
+                          ? "bg-[#FF1538] border-[#FF1538] text-white"
                           : "border-white/25 bg-transparent"
                       }`}
                     >
@@ -371,7 +371,7 @@ export default function SaveToPlaylistModal({
                   maxLength={100}
                   required
                   autoFocus
-                  className="w-full rounded-xl border border-white/10 bg-[#242631] px-3 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#8B5CF6]"
+                  className="w-full rounded-xl border border-white/10 bg-[#151515] px-3 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538]"
                 />
               </div>
 
@@ -385,7 +385,7 @@ export default function SaveToPlaylistModal({
                     onChange={(e) =>
                       setNewPlaylistPrivacy(e.target.value as "public" | "private")
                     }
-                    className="w-full appearance-none rounded-xl border border-white/10 bg-[#242631] px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#8B5CF6]"
+                    className="w-full appearance-none rounded-xl border border-white/10 bg-[#151515] px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#FF1538]"
                   >
                     <option value="private">Private (Only you can view)</option>
                     <option value="public">Public (Anyone can view)</option>
@@ -404,7 +404,7 @@ export default function SaveToPlaylistModal({
                 <button
                   type="submit"
                   disabled={!newPlaylistName.trim() || isSubmitting}
-                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
+                  className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF1538] to-[#A90020] px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50 transition-opacity"
                 >
                   {isSubmitting ? (
                     <>

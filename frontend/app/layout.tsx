@@ -30,7 +30,7 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} dark h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#111318] text-white antialiased selection:bg-[#8B5CF6]/30 selection:text-white">
+      <body className="min-h-full flex flex-col bg-[#080808] text-white antialiased selection:bg-[#FF1538]/30 selection:text-white">
         <AuthProvider>
           <LayoutShell>{children}</LayoutShell>
         </AuthProvider>

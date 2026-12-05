@@ -5,19 +5,71 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { getVideos, searchUsers, PublicUserSearchItem, Video } from "@/lib/api";
 import VideoCard from "@/components/VideoCard";
-import { AlertCircle, Film, RefreshCw, UploadCloud, Search, X, Users } from "lucide-react";
+import { AlertCircle, Film, RefreshCw, UploadCloud, Search, X, Users, Play, Flame, Sparkles } from "lucide-react";
 
 const CATEGORIES = [
   "All",
-  "Technology",
   "Gaming",
-  "Education",
   "Music",
+  "Live",
+  "Action-adventure games",
+  "Recently uploaded",
+  "Watched",
+  "New to you",
+  "Mixes",
+  "Comedy",
+  "Technology",
   "Sports",
+  "Education",
   "Entertainment",
   "News",
-  "Comedy",
   "Science"
+];
+
+const BACKEND_CATEGORY_MAP: Record<string, string | undefined> = {
+  All: undefined,
+  Gaming: "Gaming",
+  Music: "Music",
+  Live: undefined,
+  "Action-adventure games": "Gaming",
+  "Recently uploaded": undefined,
+  Watched: undefined,
+  "New to you": undefined,
+  Mixes: "Music",
+  Comedy: "Comedy",
+  Technology: "Technology",
+  Sports: "Sports",
+  Education: "Education",
+  Entertainment: "Entertainment",
+  News: "News",
+  Science: "Science"
+};
+
+const HERO_SLIDES = [
+  {
+    badge: "STREAMING NOW",
+    title: "CLIPOZA",
+    tagline: "Watch. Explore. Enjoy.",
+    description: "Discover trending creators, high-definition videos, and instant Shorts in a sleek dark cinema experience.",
+    ctaLabel: "Watch Shorts",
+    ctaHref: "/shorts",
+  },
+  {
+    badge: "CREATOR STUDIO",
+    title: "CLIPOZA",
+    tagline: "Create. Share. Inspire.",
+    description: "Upload widescreen videos or vertical 9:16 Shorts and track real-time analytics in Creator Studio.",
+    ctaLabel: "Upload Video",
+    ctaHref: "/upload",
+  },
+  {
+    badge: "DIRECT MESSAGES",
+    title: "CLIPOZA",
+    tagline: "Connect. Chat. Grow.",
+    description: "Follow your favorite @creators and message them directly in real time.",
+    ctaLabel: "Open Messages",
+    ctaHref: "/messages",
+  }
 ];
 
 function HomeFeedSkeleton() {
@@ -25,12 +77,12 @@ function HomeFeedSkeleton() {
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-x-4 gap-y-8">
       {Array.from({ length: 8 }).map((_, idx) => (
         <div key={idx} className="flex flex-col gap-3 animate-pulse">
-          <div className="aspect-video w-full rounded-2xl bg-[#242631]" />
+          <div className="aspect-video w-full rounded-2xl bg-[#151515]" />
           <div className="flex gap-3 px-1">
-            <div className="h-9 w-9 rounded-full bg-[#242631] shrink-0" />
+            <div className="h-9 w-9 rounded-full bg-[#151515] shrink-0" />
             <div className="flex flex-col gap-2 flex-1 pt-1">
-              <div className="h-4 w-5/6 rounded bg-[#242631]" />
-              <div className="h-3 w-1/2 rounded bg-[#242631]" />
+              <div className="h-4 w-5/6 rounded bg-[#151515]" />
+              <div className="h-3 w-1/2 rounded bg-[#151515]" />
             </div>
           </div>
         </div>
@@ -42,22 +94,33 @@ function HomeFeedSkeleton() {
 function HomeFeedContent() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
+  const urlCategory = searchParams.get("category") || "";
 
   const [videos, setVideos] = useState<Video[]>([]);
   const [matchedUsers, setMatchedUsers] = useState<PublicUserSearchItem[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState(urlCategory || "All");
+  const [heroSlide, setHeroSlide] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
+
+  useEffect(() => {
+    if (urlCategory && CATEGORIES.includes(urlCategory)) {
+      setSelectedCategory(urlCategory);
+    } else if (!urlCategory) {
+      setSelectedCategory("All");
+    }
+  }, [urlCategory]);
 
   const fetchVideoFeed = async (category: string, search: string) => {
     setLoading(true);
     setError(null);
 
     try {
+      const mappedCategory = BACKEND_CATEGORY_MAP[category];
       const [data, userData] = await Promise.all([
         getVideos({
-          category: category !== "All" ? category : undefined,
+          category: mappedCategory,
           search: search || undefined
         }),
         search.trim()
@@ -84,20 +147,23 @@ function HomeFeedContent() {
     fetchVideoFeed(selectedCategory, searchQuery);
   }, [selectedCategory, searchQuery]);
 
+  const activeSlide = HERO_SLIDES[heroSlide] || HERO_SLIDES[0];
+
   return (
     <div className="flex flex-col min-h-full pb-16">
       {/* 1. Category Filter Chips (Sticky under Navbar) */}
-      <div className="sticky top-14 z-20 flex w-full items-center gap-2.5 overflow-x-auto bg-[#111318]/95 px-4 sm:px-6 py-3 backdrop-blur-md border-b border-white/[0.08] scrollbar-none">
+      <div className="sticky top-14 z-20 flex w-full items-center gap-2.5 overflow-x-auto bg-[#080808]/95 px-4 sm:px-6 py-3 backdrop-blur-md border-b border-white/[0.08] scrollbar-none">
         {CATEGORIES.map((category) => {
           const isSelected = selectedCategory === category;
           return (
             <button
               key={category}
               onClick={() => setSelectedCategory(category)}
-              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-all ${isSelected
-                  ? "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white shadow-sm shadow-[#8B5CF6]/20"
-                  : "bg-[#242631] text-[#A1A1AA] hover:bg-white/10 hover:text-white border border-white/[0.06]"
-                }`}
+              className={`rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-all cursor-pointer ${
+                isSelected
+                  ? "bg-white text-black font-semibold shadow-sm"
+                  : "bg-[#1A1A1A] text-white hover:bg-[#262626] border border-white/[0.06]"
+              }`}
             >
               {category}
             </button>
@@ -106,14 +172,85 @@ function HomeFeedContent() {
       </div>
 
       {/* 2. Main Video Feed Container */}
-      <div className="flex-1 px-4 sm:px-6 pt-6">
+      <div className="flex-1 px-4 sm:px-6 pt-5">
+        {/* Promotional Hero Banner */}
+        {!searchQuery && (
+          <section className="relative mb-7 overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#080808] via-[#1C040A] to-[#3B0613] p-6 sm:p-8 lg:p-10 shadow-2xl">
+            {/* Subtle Neon-Red Light Streaks & CSS Glow */}
+            <div className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full bg-[#FF1538]/20 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-[#A90020]/25 blur-3xl" />
+            <div className="pointer-events-none absolute inset-y-0 right-10 w-px rotate-12 bg-gradient-to-b from-transparent via-[#FF1538]/40 to-transparent" />
+            <div className="pointer-events-none absolute inset-y-0 right-28 w-px rotate-12 bg-gradient-to-b from-transparent via-[#FF1538]/20 to-transparent" />
+
+            <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="max-w-xl space-y-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FF1538]/40 bg-[#FF1538]/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#FF4D6A]">
+                  <Sparkles className="h-3 w-3" />
+                  {activeSlide.badge}
+                </span>
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
+                  {activeSlide.title}
+                </h1>
+                <p className="text-base sm:text-lg font-semibold text-zinc-200">
+                  {activeSlide.tagline}
+                </p>
+                <p className="text-xs sm:text-sm text-[#A1A1AA] max-w-md leading-relaxed">
+                  {activeSlide.description}
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Link
+                    href={activeSlide.ctaHref}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-[#FF1538]/25 hover:opacity-95 transition-opacity"
+                  >
+                    <Play className="h-4 w-4 fill-white" />
+                    <span>{activeSlide.ctaLabel}</span>
+                  </Link>
+                  <Link
+                    href="/shorts"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/40 px-5 py-2.5 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
+                  >
+                    <Flame className="h-4 w-4 text-[#FF1538]" />
+                    <span>Trending Shorts</span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Stylized Right Play Visual */}
+              <div className="hidden sm:flex items-center justify-center shrink-0 pr-2 lg:pr-6">
+                <div className="relative flex h-36 w-56 lg:h-44 lg:w-68 items-center justify-center rounded-2xl border border-[#FF1538]/30 bg-black/60 shadow-2xl shadow-[#FF1538]/15 backdrop-blur-sm">
+                  <div className="absolute inset-2 rounded-xl border border-white/[0.06] bg-gradient-to-tr from-[#151515] to-[#26060D]" />
+                  <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FF1538] to-[#A90020] shadow-lg shadow-[#FF1538]/40">
+                    <Play className="h-8 w-8 fill-white text-white translate-x-0.5" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Carousel Indicators */}
+            <div className="relative z-10 mt-6 flex items-center gap-2">
+              {HERO_SLIDES.map((s, idx) => (
+                <button
+                  key={s.badge}
+                  type="button"
+                  onClick={() => setHeroSlide(idx)}
+                  aria-label={`Hero slide ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    heroSlide === idx
+                      ? "w-8 bg-[#FF1538]"
+                      : "w-2 bg-white/25 hover:bg-white/50"
+                  }`}
+                />
+              ))}
+            </div>
+          </section>
+        )}
         {/* Search Results Indicator */}
         {searchQuery && (
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
             <div>
               <h2 className="text-lg sm:text-xl font-bold text-white">
                 Results for:{" "}
-                <span className="text-[#8B5CF6] font-extrabold">&quot;{searchQuery}&quot;</span>
+                <span className="text-[#FF1538] font-extrabold">&quot;{searchQuery}&quot;</span>
               </h2>
               {!loading && !error && (
                 <p className="mt-0.5 text-xs text-[#A1A1AA]">
@@ -124,7 +261,7 @@ function HomeFeedContent() {
             </div>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#242631] px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#151515] px-3.5 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
               <span>Clear search</span>
@@ -162,8 +299,8 @@ function HomeFeedContent() {
           searchQuery ? (
             /* Dedicated Search Empty State */
             <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#242631] text-[#8B5CF6] mb-2">
-                <Search className="h-8 w-8 text-[#8B5CF6]" />
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#151515] text-[#FF1538] mb-2">
+                <Search className="h-8 w-8 text-[#FF1538]" />
               </div>
               <h3 className="mt-4 text-lg font-bold text-white">
                 No results found
@@ -174,13 +311,13 @@ function HomeFeedContent() {
               <div className="mt-6 flex items-center gap-3">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm shadow-[#8B5CF6]/20"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white px-5 py-2.5 text-sm font-semibold hover:opacity-90 transition-opacity shadow-sm shadow-[#FF1538]/20"
                 >
                   Clear Search
                 </Link>
                 <Link
                   href="/upload"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#242631] px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-white/10 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#151515] px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-white/10 transition-colors"
                 >
                   <UploadCloud className="h-4 w-4" />
                   <span>Upload a Video</span>
@@ -190,7 +327,7 @@ function HomeFeedContent() {
           ) : (
             /* Standard Homepage Empty State */
             <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#242631] text-[#8B5CF6]">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#151515] text-[#FF1538]">
                 <Film className="h-8 w-8" />
               </div>
               <h3 className="mt-4 text-lg font-bold text-zinc-900 dark:text-zinc-100">
@@ -203,7 +340,7 @@ function HomeFeedContent() {
               </p>
               <Link
                 href="/upload"
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-sm shadow-[#8B5CF6]/20"
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-5 py-2.5 text-sm font-semibold text-white hover:opacity-90 transition-opacity shadow-sm shadow-[#FF1538]/20"
               >
                 <UploadCloud className="h-4 w-4" />
                 <span>Upload a Video</span>
@@ -216,7 +353,7 @@ function HomeFeedContent() {
         {!loading && !error && searchQuery && matchedUsers.length > 0 && (
           <section className="mb-8">
             <h3 className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[#A1A1AA]">
-              <Users className="h-4 w-4 text-[#8B5CF6]" />
+              <Users className="h-4 w-4 text-[#FF1538]" />
               <span>Channels matching &quot;{searchQuery}&quot;</span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -224,7 +361,7 @@ function HomeFeedContent() {
                 <Link
                   key={creator._id}
                   href={`/channel/${creator._id}`}
-                  className="flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#1C1F29] p-3.5 hover:border-[#8B5CF6]/50 hover:bg-[#242631] transition-colors"
+                  className="flex items-center gap-3.5 rounded-2xl border border-white/[0.08] bg-[#121212] p-3.5 hover:border-[#FF1538]/50 hover:bg-[#151515] transition-colors"
                 >
                   <img
                     src={
@@ -238,7 +375,7 @@ function HomeFeedContent() {
                     <p className="truncate text-sm font-bold text-white">
                       {creator.displayName || creator.username}
                     </p>
-                    <p className="truncate text-xs font-semibold text-[#8B5CF6]">
+                    <p className="truncate text-xs font-semibold text-[#FF1538]">
                       @{creator.username}
                     </p>
                     <p className="mt-0.5 text-[11px] text-[#A1A1AA]">

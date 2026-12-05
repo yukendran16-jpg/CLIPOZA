@@ -3,11 +3,12 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #111318;
-  --surface: #1c1f29;
-  --card: #242631;
-  --primary: #8b5cf6;
-  --secondary: #ec4899;
+  --background: #080808;
+  --sidebar: #0b0b0b;
+  --surface: #121212;
+  --card: #151515;
+  --primary: #ff1538;
+  --secondary: #a90020;
   --foreground: #ffffff;
   --muted: #a1a1aa;
   --border-subtle: rgba(255, 255, 255, 0.08);
@@ -37,14 +38,226 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #111318;
+  background: #080808;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #2b2f3e;
+  background: #262626;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3d4257;
+  background: #3f3f46;
+}
+
+/* ================= CLIPOZA ANIMATED BACKGROUND SYSTEM ================= */
+
+@keyframes clipozaWaveDriftA {
+  0%,
+  100% {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(5%, 4%, 0) scale(1.08);
+  }
+}
+
+@keyframes clipozaWaveDriftB {
+  0%,
+  100% {
+    transform: translate3d(4%, 3%, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(-5%, -4%, 0) scale(0.96);
+  }
+}
+
+@keyframes clipozaSmokeFlow {
+  0%,
+  100% {
+    transform: translate3d(-6%, 2%, 0) rotate(0deg) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(6%, -4%, 0) rotate(6deg) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@keyframes clipozaStreakMove {
+  0% {
+    transform: translate3d(-35%, -20%, 0) rotate(-24deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.35;
+  }
+  80% {
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(135%, 35%, 0) rotate(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes clipozaParticleFloat {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate3d(22px, -78px, 0) scale(1.15);
+    opacity: 0;
+  }
+}
+
+@keyframes clipozaParticleDriftAlt {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.65;
+  }
+  78% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate3d(-26px, -64px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes clipozaOrbDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  33% {
+    transform: translate3d(3%, -4%, 0) scale(1.06);
+    opacity: 0.95;
+  }
+  66% {
+    transform: translate3d(-3%, 3%, 0) scale(0.96);
+    opacity: 0.8;
+  }
+}
+
+@keyframes clipozaSparkleTwinkle {
+  0%,
+  100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.15;
+  }
+  50% {
+    transform: scale(1.15) rotate(45deg);
+    opacity: 0.75;
+  }
+}
+
+@keyframes clipozaGlowPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes clipozaAuthCardEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.clipoza-bg-wave-a {
+  animation: clipozaWaveDriftA 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.clipoza-bg-wave-b {
+  animation: clipozaWaveDriftB 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+.clipoza-auth-smoke {
+  animation: clipozaSmokeFlow 22s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-bg-streak {
+  animation: clipozaStreakMove 18s linear infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-bg-particle {
+  animation: clipozaParticleFloat 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-bg-particle-alt {
+  animation: clipozaParticleDriftAlt 17s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-bg-orb {
+  animation: clipozaOrbDrift 28s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-bg-sparkle {
+  animation: clipozaSparkleTwinkle 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.clipoza-glow-pulse {
+  animation: clipozaGlowPulse 11s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.clipoza-auth-card-enter {
+  animation: clipozaAuthCardEnter 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clipoza-bg-wave-a,
+  .clipoza-bg-wave-b,
+  .clipoza-auth-smoke,
+  .clipoza-bg-streak,
+  .clipoza-bg-particle,
+  .clipoza-bg-particle-alt,
+  .clipoza-bg-orb,
+  .clipoza-bg-sparkle,
+  .clipoza-glow-pulse,
+  .clipoza-auth-card-enter {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .clipoza-bg-particle,
+  .clipoza-bg-particle-alt {
+    opacity: 0.25;
+  }
+
+  .clipoza-bg-sparkle {
+    opacity: 0.2;
+  }
+
+  .clipoza-bg-streak {
+    opacity: 0.12;
+  }
 }

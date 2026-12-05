@@ -227,7 +227,7 @@ export default function PlaylistsPage() {
         <div className="mt-6 flex items-center gap-3">
           <Link
             href="/login?redirect=/playlists"
-            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
+            className="flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
           >
             <LogIn className="h-4 w-4" />
             <span>Sign In</span>
@@ -274,7 +274,7 @@ export default function PlaylistsPage() {
             setCreateError(null);
             setIsCreateModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity shadow-xs cursor-pointer self-start sm:self-auto"
+          className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2.5 text-sm font-semibold transition-opacity shadow-xs cursor-pointer self-start sm:self-auto"
         >
           <Plus className="h-4 w-4" />
           <span>New Playlist</span>
@@ -302,7 +302,7 @@ export default function PlaylistsPage() {
           {/* Watch Later Card */}
           <Link
             href="/playlist/watch-later"
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1F29] hover:border-[#8B5CF6]/40 hover:shadow-lg transition-all"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121212] hover:border-[#FF1538]/40 hover:shadow-lg transition-all"
           >
             <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-blue-900 via-indigo-950 to-slate-900 flex items-center justify-center">
               {watchLaterPlaylist?.videos && watchLaterPlaylist.videos[0]?.thumbnailUrl ? (
@@ -352,7 +352,7 @@ export default function PlaylistsPage() {
           {/* Liked Videos Card */}
           <Link
             href="/playlist/liked"
-            className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1F29] hover:border-[#8B5CF6]/40 hover:shadow-lg transition-all"
+            className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121212] hover:border-[#FF1538]/40 hover:shadow-lg transition-all"
           >
             <div className="relative aspect-video w-full overflow-hidden bg-gradient-to-br from-red-950 via-rose-950 to-stone-900 flex items-center justify-center">
               {firstLikedVideo?.video?.thumbnailUrl ? (
@@ -378,7 +378,7 @@ export default function PlaylistsPage() {
             <div className="p-4 flex-1 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-[#8B5CF6]/20 text-[#A78BFA] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                  <span className="rounded-md bg-[#FF1538]/20 text-[#FF4D6A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                     Likes
                   </span>
                   <span className="text-xs text-zinc-500 dark:text-zinc-400">Private</span>
@@ -413,7 +413,7 @@ export default function PlaylistsPage() {
             {[1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1F29] animate-pulse"
+                className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121212] animate-pulse"
               >
                 <div className="aspect-video w-full bg-zinc-200 dark:bg-zinc-800" />
                 <div className="p-4 space-y-2">
@@ -440,7 +440,7 @@ export default function PlaylistsPage() {
                 setCreateError(null);
                 setIsCreateModalOpen(true);
               }}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity cursor-pointer"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-5 py-2 text-xs sm:text-sm font-semibold transition-opacity cursor-pointer"
             >
               <Plus className="h-4 w-4" />
               <span>Create Playlist</span>
@@ -455,7 +455,7 @@ export default function PlaylistsPage() {
               return (
                 <div
                   key={playlist._id}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#1C1F29] hover:border-[#8B5CF6]/40 hover:shadow-lg transition-all"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.08] bg-[#121212] hover:border-[#FF1538]/40 hover:shadow-lg transition-all"
                 >
                   {/* Thumbnail / Header */}
                   <Link
@@ -543,7 +543,7 @@ export default function PlaylistsPage() {
       {/* ================= CREATE PLAYLIST MODAL ================= */}
       {isCreateModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-md rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08] transition-all">
+          <div className="relative w-full max-w-md rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08] transition-all">
             <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-base text-zinc-900 dark:text-white flex items-center gap-2">
                 <Plus className="h-5 w-5 text-red-600" />
@@ -642,7 +642,7 @@ export default function PlaylistsPage() {
       {/* ================= DELETE CONFIRMATION MODAL ================= */}
       {playlistToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="relative w-full max-w-sm rounded-2xl bg-[#1C1F29] p-6 shadow-2xl border border-white/[0.08]">
+          <div className="relative w-full max-w-sm rounded-2xl bg-[#121212] p-6 shadow-2xl border border-white/[0.08]">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/40 text-red-600 mx-auto">
               <Trash2 className="h-6 w-6" />
             </div>

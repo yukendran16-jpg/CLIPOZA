@@ -239,7 +239,7 @@ function SubscriptionsContent() {
   if (!isAuthenticated) {
     return (
       <div className="mx-auto my-24 flex max-w-md flex-col items-center justify-center p-6 text-center">
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#8B5CF6]/20 text-[#8B5CF6] mb-5 shadow-xs">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#FF1538]/20 text-[#FF1538] mb-5 shadow-xs">
           <Tv className="h-10 w-10" />
         </div>
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
@@ -250,7 +250,7 @@ function SubscriptionsContent() {
         </p>
         <Link
           href="/login?redirect=/subscriptions"
-          className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-sm"
+          className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-sm"
         >
           <UserCircle className="h-5 w-5" />
           <span>Sign In</span>
@@ -341,8 +341,8 @@ function SubscriptionsContent() {
               <div
                 className={`flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full transition-all ${
                   selectedChannelId === "all"
-                    ? "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white shadow-md ring-2 ring-[#8B5CF6] ring-offset-2 ring-offset-[#111318]"
-                    : "bg-[#242631] text-zinc-300 hover:bg-white/10"
+                    ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white shadow-md ring-2 ring-[#FF1538] ring-offset-2 ring-offset-[#080808]"
+                    : "bg-[#151515] text-zinc-300 hover:bg-white/10"
                 }`}
               >
                 <Sparkles className="h-6 w-6" />
@@ -350,7 +350,7 @@ function SubscriptionsContent() {
               <span
                 className={`text-xs font-medium truncate max-w-[72px] ${
                   selectedChannelId === "all"
-                    ? "font-bold text-[#8B5CF6]"
+                    ? "font-bold text-[#FF1538]"
                     : "text-[#A1A1AA]"
                 }`}
               >
@@ -390,7 +390,7 @@ function SubscriptionsContent() {
                       title={`@${ch.username}`}
                       className={`text-xs truncate max-w-[72px] ${
                         isSelected
-                          ? "font-bold text-[#8B5CF6]"
+                          ? "font-bold text-[#FF1538]"
                           : "font-medium text-zinc-300"
                       }`}
                     >
@@ -445,7 +445,7 @@ function SubscriptionsContent() {
           </p>
           <Link
             href="/"
-            className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
+            className="mt-6 flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] hover:opacity-90 text-white px-6 py-2.5 text-sm font-semibold transition-opacity shadow-xs"
           >
             <span>Explore Videos</span>
             <ChevronRight className="h-4 w-4" />
