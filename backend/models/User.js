@@ -87,6 +87,35 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       maxLength: [10, "Preferred language code cannot exceed 10 characters"],
       default: "en"
+    },
+    subscriptionPlan: {
+      type: String,
+      enum: ["free", "bronze", "silver", "gold"],
+      default: "free",
+      index: true
+    },
+    subscriptionStatus: {
+      type: String,
+      enum: ["active", "expired", "cancelled"],
+      default: "active"
+    },
+    subscriptionExpiresAt: {
+      type: Date,
+      default: null
+    },
+    enforceRegisteredDevices: {
+      type: Boolean,
+      default: false
+    },
+    registeredDevices: {
+      type: [
+        {
+          deviceId: { type: String, required: true, trim: true },
+          label: { type: String, default: "", trim: true },
+          registeredAt: { type: Date, default: Date.now }
+        }
+      ],
+      default: []
     }
   },
   {

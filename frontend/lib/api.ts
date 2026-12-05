@@ -2711,3 +2711,206 @@ export async function getModerationAuditLogs(
     }
   );
 }
+
+// ============================================================================
+// Task 2: Subscription-Based Video Download Management
+// ============================================================================
+
+export type SubscriptionPlanType = "free" | "bronze" | "silver" | "gold";
+export type DownloadStatusType =
+  | "reserved"
+  | "streaming"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "duplicate_reuse";
+
+export interface DownloadQuotaSummary {
+  effectivePlan: SubscriptionPlanType;
+  configuredPlan: SubscriptionPlanType;
+  subscriptionStatus: string;
+  subscriptionExpiresAt: string | null;
+  expiredPaidSubscription: boolean;
+  dailyLimit: number;
+  monthlyLimit: number;
+  planLabel: string;
+  dayKey: string;
+  monthKey: string;
+  dailyUsed: number;
+  monthlyUsed: number;
+  dailyRemaining: number;
+  monthlyRemaining: number;
+  dailyResetsAt: string;
+  monthlyResetsAt: string;
+}
+
+export interface DownloadRecordItem {
+  _id: string;
+  downloadId: string;
+  video?: {
+    _id: string;
+    title: string;
+    thumbnailUrl?: string;
+    duration?: number;
+    videoType?: "normal" | "short";
+  } | null;
+  user?: {
+    _id: string;
+    username: string;
+    displayName?: string;
+    email?: string;
+    subscriptionPlan?: SubscriptionPlanType;
+  };
+  planUsed: SubscriptionPlanType;
+  status: DownloadStatusType;
+  fileSizeBytes: number;
+  bytesTransferred: number;
+  ipAddress?: string;
+  deviceType?: string;
+  browser?: string;
+  os?: string;
+  quotaConsumed: boolean;
+  reservedAt: string;
+  completedAt?: string | null;
+  failedAt?: string | null;
+  failureReason?: string;
+  retryCount: number;
+  suspiciousFlags?: string[];
+  createdAt: string;
+}
+
+export interface DownloadQuotaResponse {
+  success: boolean;
+  quota: DownloadQuotaSummary;
+  enforceRegisteredDevices: boolean;
+  registeredDevicesCount: number;
+}
+
+export interface DownloadHistoryResponse {
+  success: boolean;
+  downloads: DownloadRecordItem[];
+  totalCount: number;
+  page: number;
+  totalPages: number;
+  quota: DownloadQuotaSummary;
+}
+
+export interface DownloadRequestResponse {
+  success: boolean;
+  downloadId: string;
+  status?: DownloadStatusType;
+  fileSizeBytes: number;
+  streamUrl: string;
+  duplicateWithin24h?: boolean;
+  idempotentReuse?: boolean;
+  quotaConsumed?: boolean;
+  retryCount?: number;
+  quota: DownloadQuotaSummary;
+}
+
+export interface AdminDownloadAuditResponse {
+  success: boolean;
+  records: DownloadRecordItem[];
+  totalCount: number;
+  page: number;
+  totalPages: number;
+  summary: {
+    suspiciousCount: number;
+    failedCount: number;
+    completedCount: number;
+  };
+}
+
+export function resolveBackendStreamUrl(streamPath: string): string {
+  const origin = API_BASE_URL.replace(/\/api\/?$/, "");
+  return streamPath.startsWith("http") ? streamPath : `${origin}${streamPath}`;
+}
+
+export async function getDownloadQuota(token: string): Promise<DownloadQuotaResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<DownloadQuotaResponse>(`${API_BASE_URL}/downloads/quota`, {
+    cache: "no-store",
+    token: cleanToken,
+    fallbackError: "Failed to fetch download quota",
+  });
+}
+
+export async function getDownloadHistory(
+  token: string,
+  page = 1
+): Promise<DownloadHistoryResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<DownloadHistoryResponse>(
+    `${API_BASE_URL}/downloads/history?page=${page}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to fetch download history",
+    }
+  );
+}
+
+export async function requestVideoDownload(
+  videoId: string,
+  token: string,
+  idempotencyKey?: string
+): Promise<DownloadRequestResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Please sign in to download videos.", { status: 401, isAuthError: true });
+  }
+  return requestJson<DownloadRequestResponse>(
+    `${API_BASE_URL}/downloads/request/${videoId}`,
+    {
+      method: "POST",
+      token: cleanToken,
+      body: idempotencyKey ? { idempotencyKey } : {},
+      fallbackError: "Unable to start video download",
+    }
+  );
+}
+
+export async function retryVideoDownload(
+  downloadId: string,
+  token: string
+): Promise<DownloadRequestResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<DownloadRequestResponse>(
+    `${API_BASE_URL}/downloads/${downloadId}/retry`,
+    {
+      method: "POST",
+      token: cleanToken,
+      fallbackError: "Unable to retry video download",
+    }
+  );
+}
+
+export async function getAdminDownloadAudit(
+  token: string,
+  page = 1,
+  suspiciousOnly = false
+): Promise<AdminDownloadAuditResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  const qs = new URLSearchParams({ page: String(page) });
+  if (suspiciousOnly) qs.set("suspiciousOnly", "true");
+  return requestJson<AdminDownloadAuditResponse>(
+    `${API_BASE_URL}/downloads/admin/audit?${qs.toString()}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to load admin download audit",
+    }
+  );
+}

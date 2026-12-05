@@ -33,6 +33,7 @@ import {
 import { formatCompactNumber } from "@/lib/formatters";
 import { useAuth } from "@/context/AuthContext";
 import VideoCard from "@/components/VideoCard";
+import DownloadsSection from "@/components/DownloadsSection";
 
 function ChannelProfileContent() {
   const params = useParams();
@@ -72,8 +73,8 @@ function ChannelProfileContent() {
   const [editSuccessNotice, setEditSuccessNotice] = useState<string | null>(null);
   const [isStartingChat, setIsStartingChat] = useState(false);
 
-  // Active Tab: "videos" | "about"
-  const [activeTab, setActiveTab] = useState<"videos" | "about">("videos");
+  // Active Tab: "videos" | "about" | "downloads"
+  const [activeTab, setActiveTab] = useState<"videos" | "about" | "downloads">("videos");
 
   // Subscription State
   const [subscriberCount, setSubscriberCount] = useState<number>(0);
@@ -581,6 +582,22 @@ function ChannelProfileContent() {
               <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-zinc-900 dark:bg-white rounded-full" />
             )}
           </button>
+
+          {isOwner && (
+            <button
+              onClick={() => setActiveTab("downloads")}
+              className={`py-3.5 text-sm font-semibold relative transition-colors ${
+                activeTab === "downloads"
+                  ? "text-white"
+                  : "text-[#A1A1AA] hover:text-white"
+              }`}
+            >
+              Downloads
+              {activeTab === "downloads" && (
+                <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-[#FF1538] to-[#A90020] rounded-full" />
+              )}
+            </button>
+          )}
         </div>
 
         {/* Tab Content */}
@@ -665,6 +682,10 @@ function ChannelProfileContent() {
                 </div>
               </div>
             </div>
+          )}
+
+          {activeTab === "downloads" && isOwner && (
+            <DownloadsSection token={getStoredToken()} />
           )}
         </div>
       </div>

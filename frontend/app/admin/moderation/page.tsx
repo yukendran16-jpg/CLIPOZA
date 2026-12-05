@@ -4,9 +4,11 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
+  DownloadRecordItem,
   ModerationActionType,
   ModerationAuditLogItem,
   ModerationReportItem,
+  getAdminDownloadAudit,
   getModerationAuditLogs,
   getModerationReports,
   submitModerationDecision,
@@ -22,17 +24,25 @@ import {
   Loader2,
   ClipboardList,
   AlertCircle,
+  Download,
 } from "lucide-react";
 
 export default function AdminModerationPage() {
   const { user, token, isAuthenticated, loading: authLoading } = useAuth();
 
-  const [tab, setTab] = useState<"reports" | "audit">("reports");
+  const [tab, setTab] = useState<"reports" | "audit" | "downloads">("reports");
   const [statusFilter, setStatusFilter] = useState<"pending" | "resolved" | "dismissed" | "all">(
     "pending"
   );
   const [reports, setReports] = useState<ModerationReportItem[]>([]);
   const [logs, setLogs] = useState<ModerationAuditLogItem[]>([]);
+  const [downloadRecords, setDownloadRecords] = useState<DownloadRecordItem[]>([]);
+  const [downloadSummary, setDownloadSummary] = useState<{
+    suspiciousCount: number;
+    failedCount: number;
+    completedCount: number;
+  } | null>(null);
+  const [suspiciousOnly, setSuspiciousOnly] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [noteById, setNoteById] = useState<Record<string, string>>({});
@@ -52,9 +62,13 @@ export default function AdminModerationPage() {
       if (tab === "reports") {
         const res = await getModerationReports(token, statusFilter, 1);
         setReports(res.reports || []);
-      } else {
+      } else if (tab === "audit") {
         const res = await getModerationAuditLogs(token, 1);
         setLogs(res.logs || []);
+      } else {
+        const res = await getAdminDownloadAudit(token, 1, suspiciousOnly);
+        setDownloadRecords(res.records || []);
+        setDownloadSummary(res.summary || null);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load moderation queue.");
@@ -67,7 +81,7 @@ export default function AdminModerationPage() {
     if (!authLoading) {
       loadData();
     }
-  }, [authLoading, isAdmin, token, tab, statusFilter]);
+  }, [authLoading, isAdmin, token, tab, statusFilter, suspiciousOnly]);
 
   const handleDecision = async (reportId: string, action: ModerationActionType) => {
     if (!token || busyReportId) return;
@@ -172,6 +186,18 @@ export default function AdminModerationPage() {
           >
             <ClipboardList className="h-4 w-4" />
             <span>Audit Logs</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("downloads")}
+            className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              tab === "downloads"
+                ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                : "bg-[#151515] text-[#A1A1AA] hover:text-white"
+            }`}
+          >
+            <Download className="h-4 w-4" />
+            <span>Download Audit</span>
           </button>
         </div>
       </div>
@@ -378,6 +404,77 @@ export default function AdminModerationPage() {
                 </span>
               </div>
             ))
+          )}
+        </div>
+      )}
+      {tab === "downloads" && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {downloadSummary && (
+              <div className="flex flex-wrap gap-3 text-xs">
+                <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-emerald-300">
+                  Completed: {downloadSummary.completedCount}
+                </span>
+                <span className="rounded-full border border-[#FF1538]/30 bg-[#FF1538]/10 px-3 py-1 text-[#FF6B81]">
+                  Failed: {downloadSummary.failedCount}
+                </span>
+                <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-amber-300">
+                  Suspicious Flagged: {downloadSummary.suspiciousCount}
+                </span>
+              </div>
+            )}
+            <label className="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={suspiciousOnly}
+                onChange={(e) => setSuspiciousOnly(e.target.checked)}
+                className="rounded border-white/20 bg-black"
+              />
+              <span>Show suspicious only</span>
+            </label>
+          </div>
+
+          {loading ? (
+            <div className="py-12 flex justify-center">
+              <Loader2 className="h-6 w-6 animate-spin text-[#FF1538]" />
+            </div>
+          ) : downloadRecords.length === 0 ? (
+            <div className="rounded-2xl border border-white/[0.08] bg-[#121212]/80 p-10 text-center text-sm text-[#A1A1AA]">
+              No download audit records found.
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              {downloadRecords.map((rec) => (
+                <div
+                  key={rec._id || rec.downloadId}
+                  className="rounded-xl border border-white/[0.08] bg-[#121212]/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                >
+                  <div className="space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-white">
+                        @{rec.user?.username || "unknown"}
+                      </span>
+                      <span className="uppercase text-[10px] rounded bg-white/10 px-2 py-0.5 text-zinc-300">
+                        {rec.planUsed}
+                      </span>
+                      <span className="font-semibold text-[#FF4D6A]">{rec.status}</span>
+                      {rec.suspiciousFlags && rec.suspiciousFlags.length > 0 && (
+                        <span className="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">
+                          {rec.suspiciousFlags.join(", ")}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-zinc-300">
+                      Video: {rec.video?.title || "Unavailable"} • IP: {rec.ipAddress || "—"} •{" "}
+                      {rec.deviceType} / {rec.browser} ({rec.os})
+                    </p>
+                  </div>
+                  <span className="text-zinc-500 shrink-0">
+                    {new Date(rec.createdAt).toLocaleString()}
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

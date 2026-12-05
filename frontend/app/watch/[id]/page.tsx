@@ -13,6 +13,8 @@ import {
   subscribeToChannel,
   unsubscribeFromChannel,
   addToHistory,
+  requestVideoDownload,
+  resolveBackendStreamUrl,
   Video
 } from "@/lib/api";
 import { formatViews, formatTimeAgo, formatCompactNumber } from "@/lib/formatters";
@@ -28,7 +30,9 @@ import {
   Bookmark,
   Check,
   RefreshCw,
-  Film
+  Film,
+  Download,
+  Loader2
 } from "lucide-react";
 
 function WatchPageSkeleton() {
@@ -83,6 +87,11 @@ function WatchContent() {
   const [isDescExpanded, setIsDescExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadNotice, setDownloadNotice] = useState<{
+    type: "error" | "info";
+    message: string;
+  } | null>(null);
 
   // Like & Unlike State
   const [likeCount, setLikeCount] = useState<number>(0);
@@ -631,8 +640,75 @@ function WatchContent() {
                 <Bookmark className="h-4 w-4" />
                 <span>Save</span>
               </button>
+
+              {/* Secure Download Button */}
+              <button
+                type="button"
+                disabled={isDownloading}
+                onClick={async () => {
+                  const tok = getStoredToken();
+                  if (!tok) {
+                    setDownloadNotice({
+                      type: "error",
+                      message: "Please sign in to download videos.",
+                    });
+                    return;
+                  }
+                  setIsDownloading(true);
+                  setDownloadNotice(null);
+                  try {
+                    const idemKey =
+                      typeof crypto !== "undefined" && crypto.randomUUID
+                        ? `dl-${video._id}-${crypto.randomUUID()}`
+                        : `dl-${video._id}-${Date.now()}`;
+                    const res = await requestVideoDownload(video._id, tok, idemKey);
+                    if (res.success && res.streamUrl) {
+                      const a = document.createElement("a");
+                      a.href = resolveBackendStreamUrl(res.streamUrl);
+                      a.rel = "noopener";
+                      document.body.appendChild(a);
+                      a.click();
+                      a.remove();
+                      setDownloadNotice({
+                        type: "info",
+                        message: res.duplicateWithin24h
+                          ? `Re-downloading (no quota used). Daily remaining: ${res.quota.dailyRemaining}/${res.quota.dailyLimit}.`
+                          : `Download started (${res.quota.planLabel} plan). Daily remaining: ${res.quota.dailyRemaining}/${res.quota.dailyLimit}.`,
+                      });
+                    }
+                  } catch (err) {
+                    setDownloadNotice({
+                      type: "error",
+                      message:
+                        err instanceof Error ? err.message : "Failed to start download.",
+                    });
+                  } finally {
+                    setIsDownloading(false);
+                  }
+                }}
+                className="flex items-center gap-1.5 rounded-full bg-[#151515] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs disabled:opacity-50 cursor-pointer"
+              >
+                {isDownloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                <span>Download</span>
+              </button>
             </div>
           </div>
+
+          {downloadNotice && (
+            <div
+              className={`mt-3 rounded-xl border px-3.5 py-2 text-xs ${
+                downloadNotice.type === "error"
+                  ? "border-[#FF1538]/35 bg-[#FF1538]/10 text-[#FFB3BE]"
+                  : "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
+              }`}
+            >
+              {downloadNotice.message}
+            </div>
+          )}
 
           {/* Description Drawer Box */}
           <div className="mt-4 rounded-2xl bg-[#121212] border border-white/[0.08] p-4 text-sm transition-all shadow-2xs">

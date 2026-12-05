@@ -20,6 +20,7 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const studioRoutes = require("./routes/studioRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 const moderationRoutes = require("./routes/moderationRoutes");
+const downloadRoutes = require("./routes/downloadRoutes");
 const { initSocket } = require("./socket/socketManager");
 const { getTranslationDiagnostics } = require("./utils/translationService");
 const { getRateLimiterDiagnostics } = require("./utils/commentModerationUtils");
@@ -98,6 +99,9 @@ app.use("/api/messages", messageRoutes);
 
 // Administrator Moderation routes
 app.use("/api/moderation", moderationRoutes);
+
+// Subscription-Based Video Download Management routes
+app.use("/api/downloads", downloadRoutes);
 
 // Root welcome route
 app.get("/", (req, res) => {
