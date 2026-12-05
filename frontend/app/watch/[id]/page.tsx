@@ -1,0 +1,715 @@
+"use client";
+
+import React, { Suspense, useEffect, useState, useRef } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ApiError,
+  getVideoById,
+  getVideos,
+  getVideoLikeStatus,
+  toggleVideoLike,
+  getSubscriptionStatus,
+  subscribeToChannel,
+  unsubscribeFromChannel,
+  addToHistory,
+  Video
+} from "@/lib/api";
+import { formatViews, formatTimeAgo, formatCompactNumber } from "@/lib/formatters";
+import { useAuth } from "@/context/AuthContext";
+import CompactVideoCard from "@/components/CompactVideoCard";
+import CommentsSection from "@/components/CommentsSection";
+import SaveToPlaylistModal from "@/components/SaveToPlaylistModal";
+import {
+  AlertCircle,
+  ThumbsUp,
+  ThumbsDown,
+  Share2,
+  Bookmark,
+  Check,
+  RefreshCw,
+  Film
+} from "lucide-react";
+
+function WatchPageSkeleton() {
+  return (
+    <div className="mx-auto max-w-[1720px] p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* Main Video Column Skeleton */}
+        <div className="flex-1 min-w-0 animate-pulse">
+          <div className="aspect-video w-full rounded-2xl bg-[#242631]" />
+          <div className="mt-4 h-6 w-3/4 rounded-md bg-[#242631]" />
+          <div className="mt-4 flex items-center justify-between border-b border-white/[0.08] pb-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-[#242631]" />
+              <div className="space-y-2">
+                <div className="h-4 w-28 rounded bg-[#242631]" />
+                <div className="h-3 w-20 rounded bg-[#242631]" />
+              </div>
+            </div>
+            <div className="h-9 w-24 rounded-full bg-[#242631]" />
+          </div>
+          <div className="mt-4 h-24 w-full rounded-xl bg-[#242631]" />
+        </div>
+
+        {/* Related Videos Column Skeleton */}
+        <div className="w-full lg:w-[380px] xl:w-[420px] shrink-0 space-y-4 animate-pulse">
+          <div className="h-5 w-32 rounded bg-[#242631] mb-3" />
+          {Array.from({ length: 5 }).map((_, i) => (
+            <div key={i} className="flex gap-3">
+              <div className="aspect-video w-36 sm:w-40 rounded-xl bg-[#242631] shrink-0" />
+              <div className="flex-1 space-y-2 py-1">
+                <div className="h-3.5 w-full rounded bg-[#242631]" />
+                <div className="h-3 w-2/3 rounded bg-[#242631]" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WatchContent() {
+  const params = useParams();
+  const id = params?.id as string;
+  const { user, token: authContextToken, isAuthenticated, loading: authLoading } = useAuth();
+
+  const [video, setVideo] = useState<Video | null>(null);
+  const [relatedVideos, setRelatedVideos] = useState<Video[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [videoLoadError, setVideoLoadError] = useState(false);
+  const [isDescExpanded, setIsDescExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+
+  // Like & Unlike State
+  const [likeCount, setLikeCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [isDisliked, setIsDisliked] = useState<boolean>(false);
+  const [isLikeLoading, setIsLikeLoading] = useState<boolean>(false);
+  const [likeNotice, setLikeNotice] = useState<{
+    type: "error" | "info";
+    message: string;
+  } | null>(null);
+
+  // Subscription State
+  const [subscriberCount, setSubscriberCount] = useState<number>(0);
+  const [isSubscribed, setIsSubscribed] = useState<boolean>(false);
+  const [isSubLoading, setIsSubLoading] = useState<boolean>(false);
+  const [subNotice, setSubNotice] = useState<string | null>(null);
+
+  // Return verified token from AuthContext only when authenticated
+  const getStoredToken = (): string | null => {
+    return isAuthenticated && authContextToken ? authContextToken : null;
+  };
+
+  // Fetch initial like count and user's liked status
+  const fetchLikeStatus = async (videoId: string) => {
+    if (!videoId || !/^[a-fA-F0-9]{24}$/.test(videoId)) return;
+    try {
+      const token = getStoredToken();
+      const res = await getVideoLikeStatus(videoId, token || undefined);
+      if (res.success) {
+        setLikeCount(res.likeCount);
+        setIsLiked(res.isLiked);
+      }
+    } catch (err) {
+      if (!(err instanceof ApiError && (err.status === 400 || err.status === 404))) {
+        console.warn("Failed to fetch like status:", err);
+      }
+    }
+  };
+
+  // Fetch creator subscriber count and user's subscription status
+  const fetchSubscription = async (channelId: string) => {
+    if (!channelId) return;
+    try {
+      const token = getStoredToken();
+      const res = await getSubscriptionStatus(channelId, token || undefined);
+      if (res.success) {
+        setSubscriberCount(res.subscriberCount);
+        setIsSubscribed(res.isSubscribed);
+      }
+    } catch (err) {
+      if (!(err instanceof ApiError && (err.status === 400 || err.status === 404))) {
+        console.warn("Failed to fetch subscription status:", err);
+      }
+    }
+  };
+
+  // Handle Subscribe / Unsubscribe toggle with safe optimistic updates and rollback
+  const handleSubscribeToggle = async () => {
+    if (isSubLoading || !video?.owner?._id) return;
+
+    const token = getStoredToken();
+    if (!token) {
+      setSubNotice("Please sign in to subscribe.");
+      setTimeout(() => setSubNotice(null), 4000);
+      return;
+    }
+
+    if (user?._id === video.owner._id) {
+      setSubNotice("You cannot subscribe to your own channel.");
+      setTimeout(() => setSubNotice(null), 4000);
+      return;
+    }
+
+    setSubNotice(null);
+
+    // Optimistic UI update
+    const previousIsSubscribed = isSubscribed;
+    const previousSubscriberCount = subscriberCount;
+
+    const nextIsSubscribed = !previousIsSubscribed;
+    const nextSubscriberCount = nextIsSubscribed
+      ? previousSubscriberCount + 1
+      : Math.max(0, previousSubscriberCount - 1);
+
+    setIsSubscribed(nextIsSubscribed);
+    setSubscriberCount(nextSubscriberCount);
+    setIsSubLoading(true);
+
+    try {
+      const res = nextIsSubscribed
+        ? await subscribeToChannel(video.owner._id, token)
+        : await unsubscribeFromChannel(video.owner._id, token);
+
+      if (res.success) {
+        setIsSubscribed(res.isSubscribed);
+        setSubscriberCount(res.subscriberCount);
+      } else {
+        // Rollback
+        setIsSubscribed(previousIsSubscribed);
+        setSubscriberCount(previousSubscriberCount);
+        setSubNotice(res.message || "Failed to update subscription.");
+        setTimeout(() => setSubNotice(null), 4000);
+      }
+    } catch (err) {
+      // Rollback
+      setIsSubscribed(previousIsSubscribed);
+      setSubscriberCount(previousSubscriberCount);
+      setSubNotice(
+        err instanceof Error
+          ? err.message
+          : "Error updating subscription. Please try again."
+      );
+      setTimeout(() => setSubNotice(null), 4000);
+    } finally {
+      setIsSubLoading(false);
+    }
+  };
+
+  const handleDislikeToggle = async () => {
+    const token = getStoredToken();
+    if (!token) {
+      setLikeNotice({
+        type: "info",
+        message: "Please log in to react to this video.",
+      });
+      setTimeout(() => setLikeNotice(null), 4000);
+      return;
+    }
+
+    const nextDisliked = !isDisliked;
+    setIsDisliked(nextDisliked);
+    if (nextDisliked && isLiked) {
+      await handleLikeToggle();
+    }
+  };
+  const handleLikeToggle = async () => {
+    if (isLikeLoading || !id) return;
+
+    const token = getStoredToken();
+    if (!token) {
+      setLikeNotice({
+        type: "info",
+        message: "Please log in to like this video.",
+      });
+      setTimeout(() => setLikeNotice(null), 4000);
+      return;
+    }
+
+    setLikeNotice(null);
+
+    // Optimistic UI update
+    const previousIsLiked = isLiked;
+    const previousLikeCount = likeCount;
+
+    const nextIsLiked = !previousIsLiked;
+    const nextLikeCount = nextIsLiked
+      ? previousLikeCount + 1
+      : Math.max(0, previousLikeCount - 1);
+
+    setIsLiked(nextIsLiked);
+    setLikeCount(nextLikeCount);
+    setIsLikeLoading(true);
+
+    try {
+      const res = await toggleVideoLike(id, token);
+      if (res.success) {
+        // Synchronize with server authoritative state
+        setIsLiked(res.isLiked);
+        setLikeCount(res.likeCount);
+        if (res.isLiked) setIsDisliked(false);
+      } else {
+        // Rollback on non-success response
+        setIsLiked(previousIsLiked);
+        setLikeCount(previousLikeCount);
+        setLikeNotice({
+          type: "error",
+          message: res.message || "Could not update like status.",
+        });
+        setTimeout(() => setLikeNotice(null), 4000);
+      }
+    } catch (err) {
+      // Rollback on network or server error
+      setIsLiked(previousIsLiked);
+      setLikeCount(previousLikeCount);
+      setLikeNotice({
+        type: "error",
+        message:
+          err instanceof Error
+            ? err.message
+            : "Failed to update like status. Please try again.",
+      });
+      setTimeout(() => setLikeNotice(null), 4000);
+    } finally {
+      setIsLikeLoading(false);
+    }
+  };
+
+  // Fetch video details by ID
+  const fetchVideoDetails = async () => {
+    if (!id) return;
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+      setError("Invalid video ID format.");
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setVideoLoadError(false);
+
+    try {
+      const res = await getVideoById(id, getStoredToken());
+      if (res.success && res.video) {
+        setVideo(res.video);
+        if (res.video.owner?._id) {
+          fetchSubscription(res.video.owner._id);
+        }
+      } else {
+        setError(res.message || "Video not found.");
+      }
+    } catch (err) {
+      if (!(err instanceof ApiError && (err.status === 400 || err.status === 404))) {
+        console.warn("Failed to load video:", err);
+      }
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load video. Please ensure the backend server is running."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Fetch related videos (excluding current video)
+  const fetchRelatedVideos = async () => {
+    try {
+      const res = await getVideos();
+      if (res.success && res.videos) {
+        setRelatedVideos(res.videos.filter((v) => v._id !== id));
+      }
+    } catch (err) {
+      console.warn("Failed to load related videos:", err);
+    }
+  };
+
+  useEffect(() => {
+    fetchVideoDetails();
+    fetchRelatedVideos();
+    // Scroll to top when switching videos
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [id]);
+
+  useEffect(() => {
+    if (id && !authLoading) {
+      fetchLikeStatus(id);
+    }
+  }, [id, authLoading, isAuthenticated, authContextToken]);
+
+  useEffect(() => {
+    if (video?.owner?._id && !authLoading) {
+      fetchSubscription(video.owner._id);
+    }
+  }, [video?.owner?._id, authLoading, isAuthenticated, authContextToken]);
+
+  // Ref to avoid redundant watch history tracking requests
+  const recordedHistoryVideoIdRef = useRef<string | null>(null);
+
+  // Automatically record video in watch history only for verified authenticated users
+  useEffect(() => {
+    if (!id || authLoading || !isAuthenticated || !authContextToken) return;
+    if (recordedHistoryVideoIdRef.current !== id) {
+      recordedHistoryVideoIdRef.current = id;
+      addToHistory(id, authContextToken).catch((err) => {
+        console.warn("Watch history record failed:", err?.message || err);
+      });
+    }
+  }, [id, authLoading, isAuthenticated, authContextToken]);
+
+  const handleShare = () => {
+    if (typeof window !== "undefined") {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }
+  };
+
+  // 1. Loading State Skeleton
+  if (loading) {
+    return <WatchPageSkeleton />;
+  }
+
+  // 2. Error / Not Found State
+  if (error || !video) {
+    return (
+      <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center p-6 text-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400">
+          <AlertCircle className="h-8 w-8" />
+        </div>
+        <h2 className="mt-4 text-xl font-bold text-zinc-900 dark:text-white">
+          Video Unavailable
+        </h2>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          {error || "The requested video could not be found or has been removed."}
+        </p>
+        <div className="mt-6 flex items-center gap-3">
+          <button
+            onClick={fetchVideoDetails}
+            className="inline-flex items-center gap-2 rounded-full bg-zinc-900 dark:bg-white dark:text-zinc-900 text-white px-5 py-2.5 text-sm font-semibold hover:bg-zinc-800 transition-colors"
+          >
+            <RefreshCw className="h-4 w-4" />
+            Try Again
+          </button>
+          <Link
+            href="/"
+            className="rounded-full border border-zinc-300 dark:border-zinc-700 px-5 py-2.5 text-sm font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const channelName = video.owner?.username || "CLIPOZA Creator";
+  const fallbackAvatar =
+    "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=120&q=80";
+
+  return (
+    <div className="mx-auto max-w-[1720px] p-4 sm:p-6 lg:p-8">
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* ================= LEFT: MAIN VIDEO PLAYER & DETAILS ================= */}
+        <div className="flex-1 min-w-0">
+          {/* HTML5 Native Video Player */}
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
+            {videoLoadError ? (
+              <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-zinc-400">
+                <AlertCircle className="h-10 w-10 text-red-500 mb-2" />
+                <p className="font-semibold text-white">Video Playback Error</p>
+                <p className="text-sm mt-1 max-w-sm">
+                  Unable to load the video stream from Cloudinary. Please check your network connection.
+                </p>
+                <button
+                  onClick={() => setVideoLoadError(false)}
+                  className="mt-4 rounded-full bg-red-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-red-700 transition-colors"
+                >
+                  Retry Player
+                </button>
+              </div>
+            ) : (
+              <video
+                key={video.videoUrl}
+                src={video.videoUrl}
+                poster={video.thumbnailUrl}
+                controls
+                autoPlay
+                playsInline
+                onError={() => setVideoLoadError(true)}
+                className="h-full w-full object-contain"
+              >
+                Your browser does not support the HTML5 video element.
+              </video>
+            )}
+          </div>
+
+          {/* Video Title */}
+          <h1 className="mt-4 text-lg sm:text-xl font-bold leading-tight text-zinc-900 dark:text-zinc-50">
+            {video.title}
+          </h1>
+
+          {/* Channel Bar & Action Buttons */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-4">
+            {/* Channel Info */}
+            <div className="flex items-center gap-3">
+              {video.owner?._id ? (
+                <Link
+                  href={`/channel/${video.owner._id}`}
+                  className="shrink-0"
+                >
+                  <img
+                    src={video.owner?.avatar || fallbackAvatar}
+                    alt={channelName}
+                    className="h-10 w-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 hover:opacity-90 transition-opacity"
+                  />
+                </Link>
+              ) : (
+                <img
+                  src={video.owner?.avatar || fallbackAvatar}
+                  alt={channelName}
+                  className="h-10 w-10 rounded-full object-cover border border-zinc-200 dark:border-zinc-700 shrink-0"
+                />
+              )}
+              <div>
+                {video.owner?._id ? (
+                  <Link
+                    href={`/channel/${video.owner._id}`}
+                    className="font-semibold text-sm text-white leading-tight hover:underline inline-flex items-center gap-1.5"
+                  >
+                    <span>{video.owner?.displayName || channelName}</span>
+                    {video.owner?.username && (
+                      <span className="text-xs font-medium text-[#8B5CF6]">
+                        @{video.owner.username}
+                      </span>
+                    )}
+                  </Link>
+                ) : (
+                  <span className="font-semibold text-sm text-white leading-tight inline-block">
+                    {channelName}
+                  </span>
+                )}
+                <p className="text-xs text-[#A1A1AA]">
+                  {formatCompactNumber(subscriberCount)}{" "}
+                  {subscriberCount === 1 ? "subscriber" : "subscribers"}
+                </p>
+              </div>
+
+              {/* Subscribe / Subscribed Button */}
+              <div className="relative ml-2">
+                {user?._id === video.owner?._id ? (
+                  <span className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                    Your Channel
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleSubscribeToggle}
+                    disabled={isSubLoading}
+                    className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-all ${
+                      isSubscribed
+                        ? "bg-[#242631] hover:bg-white/10 text-zinc-200 border border-white/10"
+                        : "bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-90 text-white shadow-sm shadow-[#8B5CF6]/20"
+                    } ${
+                      isSubLoading
+                        ? "opacity-75 cursor-not-allowed"
+                        : "cursor-pointer"
+                    }`}
+                  >
+                    {isSubscribed ? (
+                      <>
+                        <Check className="h-4 w-4 text-zinc-600 dark:text-zinc-300" />
+                        <span>Subscribed</span>
+                      </>
+                    ) : (
+                      <span>Subscribe</span>
+                    )}
+                  </button>
+                )}
+
+                {/* Sub Notice Notification */}
+                {subNotice && (
+                  <div
+                    role="alert"
+                    className="absolute top-full mt-2 left-0 z-30 flex items-center gap-1.5 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 px-3 py-1.5 text-xs font-medium shadow-lg whitespace-nowrap animate-in fade-in zoom-in-95"
+                  >
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{subNotice}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Like, Share, Save Actions */}
+            <div className="flex items-center gap-2">
+              {/* Like / Dislike Pill Group with Notification Popup */}
+              <div className="relative">
+                <div className="flex items-center rounded-full bg-[#242631] border border-white/[0.08] overflow-hidden shadow-2xs">
+                  <button
+                    type="button"
+                    onClick={handleLikeToggle}
+                    disabled={isLikeLoading}
+                    title={isLiked ? "Unlike" : "I like this"}
+                    className={`flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors border-r border-white/10 ${
+                      isLiked
+                        ? "text-[#A78BFA] font-semibold bg-[#8B5CF6]/20 hover:bg-[#8B5CF6]/30"
+                        : "text-zinc-200 hover:bg-white/[0.08]"
+                    } ${isLikeLoading ? "opacity-75 cursor-not-allowed" : "cursor-pointer"}`}
+                  >
+                    <ThumbsUp
+                      className={`h-4 w-4 transition-transform ${
+                        isLiked ? "fill-[#8B5CF6] text-[#8B5CF6] scale-110" : ""
+                      }`}
+                    />
+                    <span>
+                      {likeCount > 0 ? formatCompactNumber(likeCount) : "Like"}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDislikeToggle}
+                    disabled={isLikeLoading}
+                    aria-pressed={isDisliked}
+                    title={isDisliked ? "Remove dislike" : "I dislike this"}
+                    className={`flex items-center px-3 py-2 text-xs sm:text-sm transition-colors ${
+                      isDisliked
+                        ? "text-white bg-white/15 font-semibold"
+                        : "text-zinc-200 hover:bg-white/[0.08]"
+                    } ${isLikeLoading ? "opacity-75 cursor-not-allowed" : "cursor-pointer"}`}
+                  >
+                    <ThumbsDown className={`h-4 w-4 ${isDisliked ? "fill-current" : ""}`} />
+                  </button>
+                </div>
+
+                {/* Floating Notification for Login Required or Error */}
+                {likeNotice && (
+                  <div
+                    role="alert"
+                    className={`absolute top-full mt-2 left-0 z-30 flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium shadow-lg whitespace-nowrap animate-in fade-in zoom-in-95 duration-150 ${
+                      likeNotice.type === "error"
+                        ? "bg-red-600 text-white dark:bg-red-700"
+                        : "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
+                    }`}
+                  >
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                    <span>{likeNotice.message}</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Share Button */}
+              <button
+                type="button"
+                onClick={handleShare}
+                className="flex items-center gap-1.5 rounded-full bg-[#242631] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-4 w-4 text-green-600 dark:text-green-400" />
+                    <span className="text-green-600 dark:text-green-400 font-semibold">
+                      Copied!
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="h-4 w-4" />
+                    <span>Share</span>
+                  </>
+                )}
+              </button>
+
+              {/* Save Button */}
+              <button
+                type="button"
+                onClick={() => setIsSaveModalOpen(true)}
+                className="flex items-center gap-1.5 rounded-full bg-[#242631] border border-white/[0.08] px-3.5 py-2 text-xs sm:text-sm font-medium text-zinc-200 hover:bg-white/[0.08] transition-colors shadow-2xs"
+              >
+                <Bookmark className="h-4 w-4" />
+                <span>Save</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Description Drawer Box */}
+          <div className="mt-4 rounded-2xl bg-[#1C1F29] border border-white/[0.08] p-4 text-sm transition-all shadow-2xs">
+            <div className="flex flex-wrap items-center gap-2 font-semibold text-white">
+              <span>{formatViews(video.views)}</span>
+              <span>•</span>
+              <span>{formatTimeAgo(video.createdAt)}</span>
+              {video.category && (
+                <>
+                  <span>•</span>
+                  <span className="rounded bg-[#242631] border border-white/[0.08] px-2 py-0.5 text-xs font-semibold text-[#8B5CF6]">
+                    #{video.category}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <p
+              className={`mt-2.5 whitespace-pre-wrap text-zinc-700 dark:text-zinc-300 leading-relaxed ${
+                isDescExpanded ? "" : "line-clamp-3"
+              }`}
+            >
+              {video.description || "No description provided for this video."}
+            </p>
+
+            {video.description && video.description.length > 120 && (
+              <button
+                type="button"
+                onClick={() => setIsDescExpanded(!isDescExpanded)}
+                className="mt-2 text-xs font-bold text-zinc-900 dark:text-white hover:underline block"
+              >
+                {isDescExpanded ? "Show less" : "...more"}
+              </button>
+            )}
+          </div>
+
+          {/* ================= COMMENTS & REPLIES SECTION ================= */}
+          <CommentsSection videoId={video._id} />
+        </div>
+
+        {/* ================= RIGHT: RELATED VIDEOS FEED ================= */}
+        <aside className="w-full lg:w-[380px] xl:w-[420px] shrink-0">
+          <h3 className="font-bold text-base text-white mb-3.5 flex items-center gap-2">
+            <Film className="h-4 w-4 text-[#8B5CF6]" />
+            Related Videos
+          </h3>
+
+          {relatedVideos.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-[#A1A1AA] text-sm">
+              No other videos uploaded yet.
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {relatedVideos.map((item) => (
+                <CompactVideoCard key={item._id} video={item} />
+              ))}
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {/* Save to Playlist Modal */}
+      {id && (
+        <SaveToPlaylistModal
+          videoId={id}
+          isOpen={isSaveModalOpen}
+          onClose={() => setIsSaveModalOpen(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default function WatchPage() {
+  return (
+    <Suspense fallback={<WatchPageSkeleton />}>
+      <WatchContent />
+    </Suspense>
+  );
+}
