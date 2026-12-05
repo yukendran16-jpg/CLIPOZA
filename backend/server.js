@@ -19,7 +19,10 @@ const playlistRoutes = require("./routes/playlistRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const studioRoutes = require("./routes/studioRoutes");
 const messageRoutes = require("./routes/messageRoutes");
+const moderationRoutes = require("./routes/moderationRoutes");
 const { initSocket } = require("./socket/socketManager");
+const { getTranslationDiagnostics } = require("./utils/translationService");
+const { getRateLimiterDiagnostics } = require("./utils/commentModerationUtils");
 
 const app = express();
 
@@ -38,9 +41,14 @@ const getDbStatus = () => {
   return states[mongoose.connection.readyState] || "Unknown";
 };
 
-// Health check endpoint
-app.get("/api/health", (req, res) => {
+// Health check endpoint (includes safe non-secret service diagnostics)
+app.get("/api/health", async (req, res) => {
   const isDbConnected = mongoose.connection.readyState === 1;
+  const rateLimiter = await getRateLimiterDiagnostics().catch(() => ({
+    backend: "memory-fallback",
+    redisConfigured: false,
+    redisHealthy: false
+  }));
 
   res.status(isDbConnected ? 200 : 503).json({
     status: isDbConnected ? "OK" : "Service Unavailable",
@@ -48,6 +56,10 @@ app.get("/api/health", (req, res) => {
     database: {
       status: getDbStatus(),
       readyState: mongoose.connection.readyState
+    },
+    services: {
+      translation: getTranslationDiagnostics(),
+      moderation: rateLimiter
     },
     uptime: `${Math.floor(process.uptime())} seconds`,
     timestamp: new Date().toISOString()
@@ -83,6 +95,9 @@ app.use("/api/studio", studioRoutes);
 
 // Direct Messaging routes
 app.use("/api/messages", messageRoutes);
+
+// Administrator Moderation routes
+app.use("/api/moderation", moderationRoutes);
 
 // Root welcome route
 app.get("/", (req, res) => {

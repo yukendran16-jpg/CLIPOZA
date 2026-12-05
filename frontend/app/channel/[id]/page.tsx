@@ -65,6 +65,8 @@ function ChannelProfileContent() {
   const [editDisplayName, setEditDisplayName] = useState("");
   const [editAvatar, setEditAvatar] = useState("");
   const [editDescription, setEditDescription] = useState("");
+  const [editLocation, setEditLocation] = useState("");
+  const [editPreferredLanguage, setEditPreferredLanguage] = useState("en");
   const [isSaving, setIsSaving] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [editSuccessNotice, setEditSuccessNotice] = useState<string | null>(null);
@@ -221,6 +223,8 @@ function ChannelProfileContent() {
     setEditDisplayName(channel.displayName || channel.username || "");
     setEditAvatar(channel.avatar || "");
     setEditDescription(channel.channelDescription || "");
+    setEditLocation(channel.location || "");
+    setEditPreferredLanguage(user?.preferredLanguage || "en");
     setEditError(null);
     setIsEditModalOpen(true);
   };
@@ -314,7 +318,9 @@ function ChannelProfileContent() {
           username: trimmedUsername,
           displayName: trimmedDisplayName || trimmedUsername,
           avatar: trimmedAvatar,
-          channelDescription: trimmedDesc
+          channelDescription: trimmedDesc,
+          location: editLocation.trim(),
+          preferredLanguage: editPreferredLanguage
         },
         token
       );
@@ -330,7 +336,8 @@ function ChannelProfileContent() {
                 ...prev,
                 username: res.user.username,
                 avatar: res.user.avatar,
-                channelDescription: res.user.channelDescription || ""
+                channelDescription: res.user.channelDescription || "",
+                location: res.user.location || ""
               }
             : null
         );
@@ -865,6 +872,44 @@ function ChannelProfileContent() {
                   maxLength={1000}
                   className="w-full rounded-xl border border-white/10 bg-[#151515] p-3 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors resize-none leading-relaxed"
                 />
+              </div>
+
+              {/* Location & Preferred Comment Language */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
+                    Location (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Chennai, India"
+                    value={editLocation}
+                    onChange={(e) => setEditLocation(e.target.value)}
+                    maxLength={80}
+                    className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2 text-xs sm:text-sm text-white placeholder-[#A1A1AA] focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#A1A1AA] mb-1.5">
+                    Preferred Language
+                  </label>
+                  <select
+                    value={editPreferredLanguage}
+                    onChange={(e) => setEditPreferredLanguage(e.target.value)}
+                    className="w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#FF1538] focus:ring-1 focus:ring-[#FF1538] transition-colors cursor-pointer"
+                  >
+                    <option value="en">English</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="es">Spanish</option>
+                    <option value="fr">French</option>
+                    <option value="de">German</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ar">Arabic</option>
+                  </select>
+                </div>
               </div>
 
               {/* Action Buttons */}

@@ -59,6 +59,9 @@ export interface AuthUser {
   email: string;
   avatar: string;
   channelDescription?: string;
+  location?: string;
+  preferredLanguage?: string;
+  role?: "user" | "admin";
   subscribersCount?: number;
   createdAt?: string;
 }
@@ -89,10 +92,26 @@ export interface CurrentUserResponse {
 }
 
 export interface CommentUser {
-  _id: string;
+  _id: string | null;
   username: string;
   displayName?: string;
   avatar: string;
+  location?: string;
+}
+
+export type CommentSortMode = "newest" | "oldest" | "most_liked" | "most_relevant";
+
+export type ReportReason =
+  | "Spam"
+  | "Harassment"
+  | "Offensive content"
+  | "Hate speech"
+  | "Misinformation"
+  | "Other";
+
+export interface CommentEditHistoryEntry {
+  previousText: string;
+  editedAt: string;
 }
 
 export interface CommentItem {
@@ -101,14 +120,41 @@ export interface CommentItem {
   video: string;
   text: string;
   parentComment?: string | null;
+  detectedLanguage?: string;
+  likesCount?: number;
+  dislikesCount?: number;
+  repliesCount?: number;
+  relevanceScore?: number;
+  userReaction?: "like" | "dislike" | null;
+  hasReported?: boolean;
+  isEdited?: boolean;
+  editedAt?: string | null;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  version?: number;
+  moderationStatus?: string;
+  editHistory?: CommentEditHistoryEntry[];
   createdAt: string;
   updatedAt: string;
   replies?: CommentItem[];
 }
 
+export interface SupportedLanguage {
+  code: string;
+  label: string;
+}
+
 export interface CommentsResponse {
   success: boolean;
   totalComments: number;
+  totalTopLevel?: number;
+  sort?: string;
+  page?: number;
+  limit?: number;
+  hasMore?: boolean;
+  editWindowMinutes?: number;
+  deleteWindowMinutes?: number;
+  supportedLanguages?: SupportedLanguage[];
   comments: CommentItem[];
   message?: string;
 }
@@ -117,6 +163,25 @@ export interface SingleCommentResponse {
   success: boolean;
   message?: string;
   comment?: CommentItem;
+}
+
+export interface CommentReactionResponse {
+  success: boolean;
+  likesCount: number;
+  dislikesCount: number;
+  relevanceScore: number;
+  userReaction: "like" | "dislike" | null;
+  message?: string;
+}
+
+export interface CommentTranslationResponse {
+  success: boolean;
+  cached?: boolean;
+  sourceLanguage?: string;
+  targetLanguage?: string;
+  translatedText?: string;
+  provider?: string;
+  message?: string;
 }
 
 export interface ActionResponse {
@@ -137,6 +202,7 @@ export interface ChannelProfile {
   displayName?: string;
   avatar: string;
   channelDescription?: string;
+  location?: string;
   subscribersCount?: number;
   createdAt?: string;
 }
@@ -527,31 +593,41 @@ export async function getCurrentUser(
  * @returns Promise<CommentsResponse>
  */
 export async function getVideoComments(
-  videoId: string
+  videoId: string,
+  options?: {
+    sort?: CommentSortMode;
+    token?: string | null;
+    page?: number;
+    limit?: number;
+  }
 ): Promise<CommentsResponse> {
   if (!videoId) {
     throw new ApiError("Video ID is required.", { status: 400 });
   }
 
-  return requestJson<CommentsResponse>(`${API_BASE_URL}/comments/video/${videoId}`, {
-    cache: "no-store",
-    fallbackError: "Failed to fetch comments",
-  });
+  const params = new URLSearchParams();
+  if (options?.sort) params.set("sort", options.sort);
+  if (options?.page) params.set("page", String(options.page));
+  if (options?.limit) params.set("limit", String(options.limit));
+  const qs = params.toString();
+  const cleanToken = sanitizeToken(options?.token);
+
+  return requestJson<CommentsResponse>(
+    `${API_BASE_URL}/comments/video/${videoId}${qs ? `?${qs}` : ""}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to fetch comments",
+    }
+  );
 }
 
-/**
- * Post a new top-level comment or a reply
- * @param videoId - MongoDB Video ObjectId
- * @param text - Comment body
- * @param token - Bearer JWT token
- * @param parentCommentId - Optional parent comment ID if this is a reply
- * @returns Promise<SingleCommentResponse>
- */
 export async function addComment(
   videoId: string,
   text: string,
   token: string,
-  parentCommentId?: string
+  parentCommentId?: string,
+  captchaToken?: string
 ): Promise<SingleCommentResponse> {
   if (!videoId) {
     throw new ApiError("Video ID is required.", { status: 400 });
@@ -573,22 +649,17 @@ export async function addComment(
     body: {
       text: text.trim(),
       parentCommentId: parentCommentId || null,
+      ...(captchaToken ? { captchaToken } : {}),
     },
     fallbackError: "Failed to post comment",
   });
 }
 
-/**
- * Edit an existing comment (Owner only)
- * @param commentId - MongoDB Comment ObjectId
- * @param text - Updated comment text
- * @param token - Bearer JWT token
- * @returns Promise<SingleCommentResponse>
- */
 export async function updateComment(
   commentId: string,
   text: string,
-  token: string
+  token: string,
+  expectedVersion?: number
 ): Promise<SingleCommentResponse> {
   if (!commentId) {
     throw new ApiError("Comment ID is required.", { status: 400 });
@@ -607,21 +678,18 @@ export async function updateComment(
   return requestJson<SingleCommentResponse>(`${API_BASE_URL}/comments/${commentId}`, {
     method: "PUT",
     token: cleanToken,
-    body: { text: text.trim() },
+    body: {
+      text: text.trim(),
+      ...(expectedVersion !== undefined ? { expectedVersion } : {}),
+    },
     fallbackError: "Failed to update comment",
   });
 }
 
-/**
- * Delete an existing comment (Owner only)
- * @param commentId - MongoDB Comment ObjectId
- * @param token - Bearer JWT token
- * @returns Promise<ActionResponse>
- */
 export async function deleteComment(
   commentId: string,
   token: string
-): Promise<ActionResponse> {
+): Promise<ActionResponse & { tombstoned?: boolean; comment?: CommentItem }> {
   if (!commentId) {
     throw new ApiError("Comment ID is required.", { status: 400 });
   }
@@ -633,10 +701,70 @@ export async function deleteComment(
     });
   }
 
-  return requestJson<ActionResponse>(`${API_BASE_URL}/comments/${commentId}`, {
-    method: "DELETE",
+  return requestJson<ActionResponse & { tombstoned?: boolean; comment?: CommentItem }>(
+    `${API_BASE_URL}/comments/${commentId}`,
+    {
+      method: "DELETE",
+      token: cleanToken,
+      fallbackError: "Failed to delete comment",
+    }
+  );
+}
+
+export async function reactToComment(
+  commentId: string,
+  reaction: "like" | "dislike" | "none",
+  token: string
+): Promise<CommentReactionResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication token is required.", {
+      status: 401,
+      isAuthError: true,
+    });
+  }
+
+  return requestJson<CommentReactionResponse>(`${API_BASE_URL}/comments/${commentId}/react`, {
+    method: "POST",
     token: cleanToken,
-    fallbackError: "Failed to delete comment",
+    body: { reaction },
+    fallbackError: "Failed to update comment reaction",
+  });
+}
+
+export async function translateComment(
+  commentId: string,
+  targetLang: string
+): Promise<CommentTranslationResponse> {
+  return requestJson<CommentTranslationResponse>(
+    `${API_BASE_URL}/comments/${commentId}/translate`,
+    {
+      method: "POST",
+      body: { targetLang },
+      fallbackError: "Translation service unavailable",
+    }
+  );
+}
+
+export async function reportComment(
+  commentId: string,
+  reason: ReportReason,
+  token: string,
+  details?: string
+): Promise<ActionResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication token is required.", {
+      status: 401,
+      isAuthError: true,
+    });
+  }
+
+  return requestJson<ActionResponse>(`${API_BASE_URL}/comments/${commentId}/report`, {
+    method: "POST",
+    token: cleanToken,
+    body: { reason, details: details || "" },
+    fallbackError: "Failed to submit report",
   });
 }
 
@@ -1201,6 +1329,8 @@ export interface UpdateProfileInput {
   channelDescription?: string;
   username?: string;
   displayName?: string;
+  location?: string;
+  preferredLanguage?: string;
 }
 
 export interface UpdateProfileResponse {
@@ -2447,3 +2577,137 @@ export async function getUnreadDMCount(
 
 
 
+
+// ==================== ADMINISTRATOR MODERATION APIs ====================
+
+export type ModerationActionType =
+  | "RESOLVE_REPORT"
+  | "DISMISS_REPORT"
+  | "HIDE_COMMENT"
+  | "RESTORE_COMMENT"
+  | "REMOVE_COMMENT";
+
+export interface ModerationReportItem {
+  _id: string;
+  reason: ReportReason;
+  details: string;
+  status: "pending" | "resolved" | "dismissed";
+  resolutionNote?: string;
+  reviewedAt?: string | null;
+  createdAt: string;
+  comment: {
+    _id: string;
+    text: string;
+    moderationStatus: string;
+    reportCount: number;
+    isDeleted?: boolean;
+    isEdited?: boolean;
+    createdAt: string;
+    user?: CommentUser | null;
+  } | null;
+  video: {
+    _id: string;
+    title: string;
+    thumbnailUrl?: string;
+  } | null;
+  reporter: CommentUser | null;
+  reviewedBy?: CommentUser | null;
+}
+
+export interface ModerationReportsResponse {
+  success: boolean;
+  page: number;
+  limit: number;
+  total: number;
+  hasMore: boolean;
+  reports: ModerationReportItem[];
+  message?: string;
+}
+
+export interface ModerationAuditLogItem {
+  _id: string;
+  action: ModerationActionType;
+  previousStatus: string;
+  newStatus: string;
+  note: string;
+  createdAt: string;
+  admin: CommentUser | null;
+  targetComment: {
+    _id: string;
+    text: string;
+    moderationStatus: string;
+    isDeleted?: boolean;
+  } | null;
+  targetVideo: {
+    _id: string;
+    title: string;
+  } | null;
+}
+
+export interface ModerationAuditLogsResponse {
+  success: boolean;
+  page: number;
+  limit: number;
+  total: number;
+  hasMore: boolean;
+  logs: ModerationAuditLogItem[];
+  message?: string;
+}
+
+export async function getModerationReports(
+  token: string,
+  status: "pending" | "resolved" | "dismissed" | "all" = "pending",
+  page = 1
+): Promise<ModerationReportsResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<ModerationReportsResponse>(
+    `${API_BASE_URL}/moderation/reports?status=${encodeURIComponent(status)}&page=${page}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to load moderation reports",
+    }
+  );
+}
+
+export async function submitModerationDecision(
+  reportId: string,
+  action: ModerationActionType,
+  note: string,
+  token: string
+): Promise<ActionResponse & { commentStatus?: string }> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<ActionResponse & { commentStatus?: string }>(
+    `${API_BASE_URL}/moderation/reports/${reportId}/decision`,
+    {
+      method: "POST",
+      token: cleanToken,
+      body: { action, note },
+      fallbackError: "Failed to record moderation decision",
+    }
+  );
+}
+
+export async function getModerationAuditLogs(
+  token: string,
+  page = 1
+): Promise<ModerationAuditLogsResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<ModerationAuditLogsResponse>(
+    `${API_BASE_URL}/moderation/audit-logs?page=${page}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to load moderation audit logs",
+    }
+  );
+}

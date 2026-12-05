@@ -332,6 +332,7 @@ const getChannelProfile = async (req, res) => {
         displayName: channelUser.displayName || channelUser.username,
         avatar: channelUser.avatar,
         channelDescription: channelUser.channelDescription || "",
+        location: channelUser.location || "",
         subscribersCount: subscriberCount,
         createdAt: channelUser.createdAt
       }
@@ -361,7 +362,14 @@ const updateProfile = async (req, res) => {
       });
     }
 
-    const { username, displayName, avatar, channelDescription } = req.body || {};
+    const {
+      username,
+      displayName,
+      avatar,
+      channelDescription,
+      location,
+      preferredLanguage
+    } = req.body || {};
 
     const user = await User.findById(userId);
     if (!user) {
@@ -462,6 +470,42 @@ const updateProfile = async (req, res) => {
       }
     }
 
+    // 4. Optional: Validate and update location (never invent location)
+    if (location !== undefined) {
+      if (typeof location !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Location must be a string."
+        });
+      }
+      const trimmedLocation = location.trim();
+      if (trimmedLocation.length > 80) {
+        return res.status(400).json({
+          success: false,
+          message: "Location cannot exceed 80 characters."
+        });
+      }
+      user.location = trimmedLocation;
+    }
+
+    // 5. Optional: Validate and update preferredLanguage
+    if (preferredLanguage !== undefined) {
+      if (typeof preferredLanguage !== "string") {
+        return res.status(400).json({
+          success: false,
+          message: "Preferred language must be a valid language code."
+        });
+      }
+      const cleanLang = preferredLanguage.trim().toLowerCase();
+      if (cleanLang.length < 2 || cleanLang.length > 10 || !/^[a-z-]+$/.test(cleanLang)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid preferred language code."
+        });
+      }
+      user.preferredLanguage = cleanLang;
+    }
+
     await user.save();
 
     // Retrieve live subscriber count
@@ -477,6 +521,9 @@ const updateProfile = async (req, res) => {
         email: user.email,
         avatar: user.avatar,
         channelDescription: user.channelDescription || "",
+        location: user.location || "",
+        preferredLanguage: user.preferredLanguage || "en",
+        role: user.role || "user",
         subscribersCount: subscriberCount,
         createdAt: user.createdAt
       }

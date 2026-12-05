@@ -68,6 +68,25 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: [0, "Subscribers count cannot be negative"]
+    },
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+      index: true
+    },
+    location: {
+      type: String,
+      trim: true,
+      maxLength: [80, "Location cannot exceed 80 characters"],
+      default: ""
+    },
+    preferredLanguage: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      maxLength: [10, "Preferred language code cannot exceed 10 characters"],
+      default: "en"
     }
   },
   {

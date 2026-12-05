@@ -136,8 +136,33 @@ const optionalProtect = async (req, res, next) => {
   return next();
 };
 
+/**
+ * Administrator Role Middleware
+ * Must be placed after protect(). Verifies req.user.role === "admin".
+ */
+const requireAdmin = (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({
+      success: false,
+      code: "NO_TOKEN",
+      message: "Authentication required."
+    });
+  }
+
+  if (req.user.role !== "admin") {
+    return res.status(403).json({
+      success: false,
+      code: "ADMIN_REQUIRED",
+      message: "Administrator permissions are required for this action."
+    });
+  }
+
+  return next();
+};
+
 module.exports = {
   protect,
-  optionalProtect
+  optionalProtect,
+  requireAdmin
 };
 

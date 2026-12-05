@@ -94,6 +94,60 @@ const createCommentReplyNotification = async (replyComment, parentComment, actor
 };
 
 /**
+ * Helper: Create notifications when users are @mentioned in a comment or reply.
+ * Prevents self-notification and avoids duplicate notifications if recipient already received a reply notification.
+ */
+const createCommentMentionNotifications = async (
+  comment,
+  mentionedUsers,
+  actor,
+  excludeRecipientIds = []
+) => {
+  try {
+    if (!comment || !Array.isArray(mentionedUsers) || mentionedUsers.length === 0 || !actor) {
+      return;
+    }
+
+    const actorId = actor._id ? actor._id.toString() : null;
+    const excluded = new Set((excludeRecipientIds || []).map((id) => id.toString()));
+    if (actorId) excluded.add(actorId);
+
+    const snippet =
+      comment.text.length > 50 ? `${comment.text.substring(0, 50)}...` : comment.text;
+
+    const toInsert = [];
+    for (const target of mentionedUsers) {
+      const targetId = target && target._id ? target._id.toString() : null;
+      if (!targetId || excluded.has(targetId)) continue;
+      excluded.add(targetId);
+
+      const existing = await Notification.findOne({
+        recipient: targetId,
+        type: "COMMENT_MENTION",
+        comment: comment._id
+      });
+      if (!existing) {
+        toInsert.push({
+          recipient: targetId,
+          actor: actor._id,
+          type: "COMMENT_MENTION",
+          message: `@${actor.username || "Someone"} mentioned you in a comment: "${snippet}"`,
+          video: comment.video,
+          comment: comment._id,
+          isRead: false
+        });
+      }
+    }
+
+    if (toInsert.length > 0) {
+      await Notification.insertMany(toInsert, { ordered: false });
+    }
+  } catch (error) {
+    console.error("Non-fatal Notification Error (Comment Mention):", error.message);
+  }
+};
+
+/**
  * @desc    Get authenticated user's notifications (newest first)
  * @route   GET /api/notifications
  * @access  Private (Requires JWT)
@@ -278,6 +332,7 @@ const markAllAsRead = async (req, res) => {
 module.exports = {
   createVideoUploadNotifications,
   createCommentReplyNotification,
+  createCommentMentionNotifications,
   getNotifications,
   getUnreadCount,
   markAsRead,

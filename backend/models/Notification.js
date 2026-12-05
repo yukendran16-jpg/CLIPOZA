@@ -15,7 +15,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ["NEW_VIDEO", "COMMENT_REPLY"],
+      enum: ["NEW_VIDEO", "COMMENT_REPLY", "COMMENT_MENTION"],
       required: [true, "Notification type is required"]
     },
     message: {
