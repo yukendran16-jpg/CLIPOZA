@@ -3,10 +3,38 @@ const DownloadQuotaUsage = require("../models/DownloadQuotaUsage");
 const DownloadRecord = require("../models/DownloadRecord");
 
 const PLAN_LIMITS = Object.freeze({
-  free: Object.freeze({ plan: "free", label: "Free", dailyLimit: 1, monthlyLimit: 30 }),
-  bronze: Object.freeze({ plan: "bronze", label: "Bronze", dailyLimit: 3, monthlyLimit: 60 }),
-  silver: Object.freeze({ plan: "silver", label: "Silver", dailyLimit: 5, monthlyLimit: 150 }),
-  gold: Object.freeze({ plan: "gold", label: "Gold", dailyLimit: 10, monthlyLimit: 300 })
+  free: Object.freeze({
+    plan: "free",
+    label: "Free",
+    priceInr: 0,
+    dailyLimit: 1,
+    monthlyLimit: null,
+    isUnlimited: false
+  }),
+  bronze: Object.freeze({
+    plan: "bronze",
+    label: "Bronze",
+    priceInr: 99,
+    dailyLimit: 10,
+    monthlyLimit: null,
+    isUnlimited: false
+  }),
+  silver: Object.freeze({
+    plan: "silver",
+    label: "Silver",
+    priceInr: 199,
+    dailyLimit: 50,
+    monthlyLimit: null,
+    isUnlimited: false
+  }),
+  gold: Object.freeze({
+    plan: "gold",
+    label: "Gold",
+    priceInr: 299,
+    dailyLimit: null,
+    monthlyLimit: null,
+    isUnlimited: true
+  })
 });
 
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -52,8 +80,10 @@ const resolveEffectivePlan = (user, now = new Date()) => {
     subscriptionStatus: expiredPaidSubscription ? "expired" : status,
     subscriptionExpiresAt: expiresAt ? expiresAt.toISOString() : null,
     expiredPaidSubscription,
+    priceInr: limits.priceInr,
     dailyLimit: limits.dailyLimit,
     monthlyLimit: limits.monthlyLimit,
+    isUnlimited: limits.isUnlimited,
     planLabel: limits.label
   };
 };
@@ -92,15 +122,19 @@ const getQuotaSummary = async (user, now = new Date()) => {
     monthKey,
     dailyUsed,
     monthlyUsed,
-    dailyRemaining: Math.max(0, planInfo.dailyLimit - dailyUsed),
-    monthlyRemaining: Math.max(0, planInfo.monthlyLimit - monthlyUsed),
+    dailyRemaining: planInfo.isUnlimited || planInfo.dailyLimit === null
+      ? null
+      : Math.max(0, planInfo.dailyLimit - dailyUsed),
+    monthlyRemaining: planInfo.isUnlimited || planInfo.monthlyLimit === null
+      ? null
+      : Math.max(0, planInfo.monthlyLimit - monthlyUsed),
     dailyResetsAt: getNextUtcMidnightIso(now),
     monthlyResetsAt: getNextUtcMonthStartIso(now)
   };
 };
 
 /**
- * Atomically reserves 1 daily + 1 monthly quota slot using conditional $inc.
+ * Atomically reserves 1 daily quota slot (or tracks unlimited Gold usage) using conditional $inc.
  * Prevents race conditions and simultaneous multi-device bypasses.
  */
 const reserveQuotaAtomic = async (user, now = new Date()) => {
@@ -113,13 +147,18 @@ const reserveQuotaAtomic = async (user, now = new Date()) => {
     ensureUsageDoc(user._id, "monthly", monthKey)
   ]);
 
+  const dailyFilter =
+    planInfo.isUnlimited || planInfo.dailyLimit === null
+      ? { user: user._id, periodType: "daily", periodKey: dayKey }
+      : {
+          user: user._id,
+          periodType: "daily",
+          periodKey: dayKey,
+          usedCount: { $lt: planInfo.dailyLimit }
+        };
+
   const dailyUpdated = await DownloadQuotaUsage.findOneAndUpdate(
-    {
-      user: user._id,
-      periodType: "daily",
-      periodKey: dayKey,
-      usedCount: { $lt: planInfo.dailyLimit }
-    },
+    dailyFilter,
     { $inc: { usedCount: 1 } },
     { returnDocument: "after" }
   );
@@ -138,33 +177,10 @@ const reserveQuotaAtomic = async (user, now = new Date()) => {
   }
 
   const monthlyUpdated = await DownloadQuotaUsage.findOneAndUpdate(
-    {
-      user: user._id,
-      periodType: "monthly",
-      periodKey: monthKey,
-      usedCount: { $lt: planInfo.monthlyLimit }
-    },
+    { user: user._id, periodType: "monthly", periodKey: monthKey },
     { $inc: { usedCount: 1 } },
     { returnDocument: "after" }
   );
-
-  if (!monthlyUpdated) {
-    // Roll back daily slot safely
-    await DownloadQuotaUsage.findOneAndUpdate(
-      { user: user._id, periodType: "daily", periodKey: dayKey, usedCount: { $gt: 0 } },
-      { $inc: { usedCount: -1 } }
-    );
-    const summary = await getQuotaSummary(user, now);
-    return {
-      ok: false,
-      code: "MONTHLY_QUOTA_EXHAUSTED",
-      status: 429,
-      message: planInfo.expiredPaidSubscription
-        ? `Your ${planInfo.configuredPlan} subscription has expired. Free plan monthly limit (${planInfo.monthlyLimit}/month) reached.`
-        : `Monthly download limit (${planInfo.monthlyLimit}/month for ${planInfo.planLabel} plan) reached. Resets on the 1st at 00:00 UTC.`,
-      quota: summary
-    };
-  }
 
   return {
     ok: true,
@@ -172,9 +188,12 @@ const reserveQuotaAtomic = async (user, now = new Date()) => {
     dayKey,
     monthKey,
     dailyUsed: dailyUpdated.usedCount,
-    monthlyUsed: monthlyUpdated.usedCount,
-    dailyRemaining: Math.max(0, planInfo.dailyLimit - dailyUpdated.usedCount),
-    monthlyRemaining: Math.max(0, planInfo.monthlyLimit - monthlyUpdated.usedCount)
+    monthlyUsed: monthlyUpdated ? monthlyUpdated.usedCount : 0,
+    dailyRemaining:
+      planInfo.isUnlimited || planInfo.dailyLimit === null
+        ? null
+        : Math.max(0, planInfo.dailyLimit - dailyUpdated.usedCount),
+    monthlyRemaining: null
   };
 };
 

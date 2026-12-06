@@ -5,6 +5,7 @@ const User = require("../models/User");
 const Video = require("../models/Video");
 const DownloadRecord = require("../models/DownloadRecord");
 const {
+  PLAN_LIMITS,
   getUtcDayKey,
   getUtcMonthKey,
   getQuotaSummary,
@@ -104,6 +105,32 @@ const detectSuspiciousFlags = async (userId, clientCtx, planInfo, isDuplicateReu
     flags.push("MULTI_IP_ANOMALY");
   }
   return flags;
+};
+
+/**
+ * @desc    Get authoritative subscription download plans catalog (and current user's active plan if logged in)
+ * @route   GET /api/downloads/plans
+ * @access  Public (Optional JWT)
+ */
+const getDownloadPlans = async (req, res) => {
+  try {
+    let currentQuota = null;
+    if (req.user && req.user._id) {
+      const user = await User.findById(req.user._id).lean();
+      if (user) {
+        currentQuota = await getQuotaSummary(user);
+      }
+    }
+    return res.status(200).json({
+      success: true,
+      paymentIntegrationAvailable: false,
+      plans: Object.values(PLAN_LIMITS),
+      currentQuota
+    });
+  } catch (error) {
+    console.error("Get Download Plans Error:", error.message);
+    return res.status(500).json({ success: false, message: "Failed to fetch subscription plans." });
+  }
 };
 
 /**
@@ -745,6 +772,7 @@ const getAdminDownloadAudit = async (req, res) => {
 };
 
 module.exports = {
+  getDownloadPlans,
   getDownloadQuota,
   getDownloadHistory,
   requestVideoDownload,

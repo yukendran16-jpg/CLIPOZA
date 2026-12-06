@@ -2731,17 +2731,35 @@ export interface DownloadQuotaSummary {
   subscriptionStatus: string;
   subscriptionExpiresAt: string | null;
   expiredPaidSubscription: boolean;
-  dailyLimit: number;
-  monthlyLimit: number;
+  priceInr: number;
+  dailyLimit: number | null;
+  monthlyLimit: number | null;
+  isUnlimited: boolean;
   planLabel: string;
   dayKey: string;
   monthKey: string;
   dailyUsed: number;
   monthlyUsed: number;
-  dailyRemaining: number;
-  monthlyRemaining: number;
+  dailyRemaining: number | null;
+  monthlyRemaining: number | null;
   dailyResetsAt: string;
   monthlyResetsAt: string;
+}
+
+export interface PlanCatalogItem {
+  plan: SubscriptionPlanType;
+  label: string;
+  priceInr: number;
+  dailyLimit: number | null;
+  monthlyLimit: number | null;
+  isUnlimited: boolean;
+}
+
+export interface DownloadPlansResponse {
+  success: boolean;
+  paymentIntegrationAvailable: boolean;
+  plans: PlanCatalogItem[];
+  currentQuota: DownloadQuotaSummary | null;
 }
 
 export interface DownloadRecordItem {
@@ -2824,6 +2842,40 @@ export interface AdminDownloadAuditResponse {
 export function resolveBackendStreamUrl(streamPath: string): string {
   const origin = API_BASE_URL.replace(/\/api\/?$/, "");
   return streamPath.startsWith("http") ? streamPath : `${origin}${streamPath}`;
+}
+
+export async function getDownloadPlans(
+  token?: string | null
+): Promise<DownloadPlansResponse> {
+  return requestJson<DownloadPlansResponse>(`${API_BASE_URL}/downloads/plans`, {
+    cache: "no-store",
+    token: sanitizeToken(token),
+    fallbackError: "Failed to load subscription plans",
+  });
+}
+
+export async function updateDeviceSettings(
+  data: {
+    enforceRegisteredDevices?: boolean;
+    registerCurrentDevice?: boolean;
+    removeDeviceId?: string;
+  },
+  token: string
+): Promise<{
+  success: boolean;
+  enforceRegisteredDevices: boolean;
+  registeredDevices: { deviceId: string; label: string; registeredAt: string }[];
+}> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson(`${API_BASE_URL}/downloads/devices`, {
+    method: "PATCH",
+    token: cleanToken,
+    body: data,
+    fallbackError: "Failed to update device settings",
+  });
 }
 
 export async function getDownloadQuota(token: string): Promise<DownloadQuotaResponse> {

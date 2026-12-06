@@ -22,6 +22,11 @@ import {
   Clapperboard,
   Trophy,
   Radio,
+  Library,
+  Download,
+  Crown,
+  UserCircle,
+  Settings,
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ApiError, getUserPlaylists, PlaylistItem } from "@/lib/api";
@@ -97,7 +102,7 @@ export default function Sidebar({
   const activeCategory = isMounted ? searchParams?.get("category") ?? "" : "";
   const activeSearch = isMounted ? searchParams?.get("search") ?? "" : "";
 
-  // Primary navigation items (universal)
+  // Primary navigation items (MAIN)
   const mainItems: SidebarNavItem[] = [
     {
       label: "Home",
@@ -126,15 +131,6 @@ export default function Sidebar({
       hoverGlowClass: "hover:shadow-[0_0_18px_rgba(251,113,133,0.18)]",
       activeAccentBarClass: "bg-rose-400 shadow-[0_0_10px_#FB7185]",
     },
-    {
-      label: "Messages",
-      href: "/messages",
-      icon: MessageCircle,
-      isActive: pathname.startsWith("/messages"),
-      hoverIconClass: "group-hover:text-cyan-400",
-      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(34,211,238,0.22)]",
-      activeAccentBarClass: "bg-cyan-300 shadow-[0_0_10px_#22D3EE]",
-    },
   ];
 
   // Secondary library navigation items
@@ -143,13 +139,37 @@ export default function Sidebar({
     isMounted && !authLoading && isAuthenticated ? rawUserId : null;
   const userChannelHref = resolvedUserId ? `/channel/${resolvedUserId}` : "/login";
 
-  const isYourVideosActive = Boolean(
+  const isYourChannelActive = Boolean(
     resolvedUserId &&
       pathname.startsWith("/channel/") &&
       pathname.includes(resolvedUserId)
   );
 
   const libraryItems: SidebarNavItem[] = [
+    {
+      label: "Library",
+      href: "/library",
+      icon: Library,
+      isActive: pathname === "/library",
+      hoverIconClass: "group-hover:text-rose-400",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(255,21,56,0.16)]",
+    },
+    {
+      label: "Downloads",
+      href: "/downloads",
+      icon: Download,
+      isActive: pathname === "/downloads",
+      hoverIconClass: "group-hover:text-[#FF1538]",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(255,21,56,0.20)]",
+    },
+    {
+      label: "Subscription Plans",
+      href: "/plans",
+      icon: Crown,
+      isActive: pathname === "/plans",
+      hoverIconClass: "group-hover:text-amber-300",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(251,191,36,0.20)]",
+    },
     {
       label: "History",
       href: "/history",
@@ -182,11 +202,14 @@ export default function Sidebar({
       hoverIconClass: "group-hover:text-[#FF1538]",
       hoverGlowClass: "hover:shadow-[0_0_18px_rgba(255,21,56,0.18)]",
     },
+  ];
+
+  const creatorItems: SidebarNavItem[] = [
     {
-      label: "Your Videos",
+      label: "Your Channel",
       href: userChannelHref,
-      icon: Film,
-      isActive: isYourVideosActive,
+      icon: UserCircle,
+      isActive: isYourChannelActive,
       hoverIconClass: "group-hover:text-rose-400",
       hoverGlowClass: "hover:shadow-[0_0_18px_rgba(255,21,56,0.18)]",
     },
@@ -198,6 +221,23 @@ export default function Sidebar({
       hoverIconClass: "group-hover:text-purple-400",
       hoverGlowClass: "hover:shadow-[0_0_18px_rgba(192,132,252,0.22)]",
       activeAccentBarClass: "bg-purple-300 shadow-[0_0_10px_#C084FC]",
+    },
+    {
+      label: "Settings",
+      href: "/settings",
+      icon: Settings,
+      isActive: pathname === "/settings",
+      hoverIconClass: "group-hover:text-zinc-200",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(255,255,255,0.14)]",
+    },
+    {
+      label: "Messages",
+      href: "/messages",
+      icon: MessageCircle,
+      isActive: pathname.startsWith("/messages"),
+      hoverIconClass: "group-hover:text-cyan-400",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(34,211,238,0.22)]",
+      activeAccentBarClass: "bg-cyan-300 shadow-[0_0_10px_#22D3EE]",
     },
   ];
 
@@ -353,30 +393,44 @@ export default function Sidebar({
 
             {/* Collapsed Library Links */}
             <Link
-              href="/playlists"
+              href="/library"
               className={`group flex h-16 w-full flex-col items-center justify-center rounded-xl p-1 text-center transition-all duration-200 ${
-                pathname === "/playlists" || pathname === "/playlist"
+                pathname === "/library"
                   ? "bg-gradient-to-br from-[#FF1538] via-[#E11D48] to-[#EC4899] text-white shadow-[0_0_18px_rgba(255,21,56,0.35)]"
                   : "text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
-              <ListVideo className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-hover:text-pink-400" />
+              <Library className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-hover:text-rose-400" />
               <span className="mt-1.5 text-[10px] font-medium leading-none">
-                Playlists
+                Library
               </span>
             </Link>
 
             <Link
-              href="/history"
+              href="/downloads"
               className={`group flex h-16 w-full flex-col items-center justify-center rounded-xl p-1 text-center transition-all duration-200 ${
-                pathname === "/history"
+                pathname === "/downloads"
                   ? "bg-gradient-to-br from-[#FF1538] via-[#E11D48] to-[#EC4899] text-white shadow-[0_0_18px_rgba(255,21,56,0.35)]"
                   : "text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
-              <History className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-hover:text-rose-400" />
+              <Download className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-hover:text-[#FF1538]" />
               <span className="mt-1.5 text-[10px] font-medium leading-none">
-                You
+                Downloads
+              </span>
+            </Link>
+
+            <Link
+              href="/plans"
+              className={`group flex h-16 w-full flex-col items-center justify-center rounded-xl p-1 text-center transition-all duration-200 ${
+                pathname === "/plans"
+                  ? "bg-gradient-to-br from-[#FF1538] via-[#E11D48] to-[#EC4899] text-white shadow-[0_0_18px_rgba(255,21,56,0.35)]"
+                  : "text-[#A1A1AA] hover:bg-white/[0.06] hover:text-white"
+              }`}
+            >
+              <Crown className="h-5 w-5 transition-transform duration-200 group-hover:scale-110 group-hover:text-amber-300" />
+              <span className="mt-1.5 text-[10px] font-medium leading-none">
+                Plans
               </span>
             </Link>
 
@@ -397,35 +451,38 @@ export default function Sidebar({
         ) : (
           /* Expanded Mode (Standard CLIPOZA Sidebar) */
           <div className="flex flex-col py-3">
-            {/* Main Links */}
-            <div className="space-y-1">
+            {/* MAIN Section */}
+            <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+              Main
+            </div>
+            <div className="mt-1 space-y-1">
               {mainItems.map((item) => renderExpandedLink(item))}
             </div>
 
             <div className="my-3 h-px bg-gradient-to-r from-[#FF1538]/40 via-purple-500/20 to-transparent" />
 
-            {/* Library / "You" Header */}
+            {/* LIBRARY Section */}
             <div className="flex items-center justify-between px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-zinc-300">
               <span className="bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
-                You
+                Library
               </span>
               <ChevronRight className="h-3.5 w-3.5 text-[#FF4D6A]" />
             </div>
 
-            {/* Library Links */}
             <div className="mt-1 space-y-1">
               {libraryItems.map((item) => renderExpandedLink(item))}
             </div>
 
             <div className="my-3 h-px bg-gradient-to-r from-pink-500/35 via-cyan-400/20 to-transparent" />
 
-            {/* Explore Section */}
+            {/* EXPLORE & CREATOR Section */}
             <div className="flex items-center justify-between px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-zinc-300">
               <span className="bg-gradient-to-r from-white to-zinc-400 bg-clip-text text-transparent">
-                Explore
+                Explore &amp; Creator
               </span>
             </div>
             <div className="mt-1 space-y-1">
+              {creatorItems.map((item) => renderExpandedLink(item, true))}
               {exploreItems.map((item) => renderExpandedLink(item, true))}
             </div>
 

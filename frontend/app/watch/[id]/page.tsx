@@ -669,11 +669,15 @@ function WatchContent() {
                       document.body.appendChild(a);
                       a.click();
                       a.remove();
+                      const remainingLabel =
+                        res.quota.isUnlimited || res.quota.dailyRemaining === null
+                          ? "Unlimited"
+                          : `${res.quota.dailyRemaining}/${res.quota.dailyLimit}`;
                       setDownloadNotice({
                         type: "info",
                         message: res.duplicateWithin24h
-                          ? `Re-downloading (no quota used). Daily remaining: ${res.quota.dailyRemaining}/${res.quota.dailyLimit}.`
-                          : `Download started (${res.quota.planLabel} plan). Daily remaining: ${res.quota.dailyRemaining}/${res.quota.dailyLimit}.`,
+                          ? `Re-downloading (no quota used). Daily remaining: ${remainingLabel}.`
+                          : `Download started (${res.quota.planLabel} plan). Daily remaining: ${remainingLabel}.`,
                       });
                     }
                   } catch (err) {

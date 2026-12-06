@@ -3,12 +3,34 @@
 import React, { Suspense, useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { getVideos, searchUsers, PublicUserSearchItem, Video } from "@/lib/api";
+import {
+  getSubscriptionsFeed,
+  getVideos,
+  searchUsers,
+  PublicUserSearchItem,
+  Video,
+} from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import VideoCard from "@/components/VideoCard";
-import { AlertCircle, Film, RefreshCw, UploadCloud, Search, X, Users, Play, Flame, Sparkles } from "lucide-react";
+import {
+  AlertCircle,
+  Compass,
+  Film,
+  LogIn,
+  RefreshCw,
+  UploadCloud,
+  Search,
+  X,
+  Users,
+  Play,
+  Flame,
+  Sparkles,
+  Tv,
+} from "lucide-react";
 
 const CATEGORIES = [
   "All",
+  "Subscriptions",
   "Gaming",
   "Music",
   "Live",
@@ -28,6 +50,7 @@ const CATEGORIES = [
 
 const BACKEND_CATEGORY_MAP: Record<string, string | undefined> = {
   All: undefined,
+  Subscriptions: undefined,
   Gaming: "Gaming",
   Music: "Music",
   Live: undefined,
@@ -95,8 +118,10 @@ function HomeFeedContent() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get("search") || "";
   const urlCategory = searchParams.get("category") || "";
+  const { token, isAuthenticated, loading: authLoading } = useAuth();
 
   const [videos, setVideos] = useState<Video[]>([]);
+  const [subVideos, setSubVideos] = useState<Video[]>([]);
   const [matchedUsers, setMatchedUsers] = useState<PublicUserSearchItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState(urlCategory || "All");
   const [heroSlide, setHeroSlide] = useState(0);
@@ -112,24 +137,62 @@ function HomeFeedContent() {
     }
   }, [urlCategory]);
 
+  const deduplicateVideos = (list: Video[]): Video[] => {
+    const seen = new Set<string>();
+    return list.filter((v) => {
+      if (!v?._id || seen.has(v._id)) return false;
+      seen.add(v._id);
+      return true;
+    });
+  };
+
   const fetchVideoFeed = async (category: string, search: string) => {
     setLoading(true);
     setError(null);
 
     try {
+      if (category === "Subscriptions" && !search) {
+        if (!isAuthenticated || !token) {
+          startTransition(() => {
+            setVideos([]);
+            setSubVideos([]);
+            setMatchedUsers([]);
+          });
+          return;
+        }
+        const feedRes = await getSubscriptionsFeed(token, 1, 20, "all");
+        const deduped = deduplicateVideos(feedRes.videos || []);
+        startTransition(() => {
+          setVideos(deduped);
+          setSubVideos([]);
+          setMatchedUsers([]);
+        });
+        return;
+      }
+
       const mappedCategory = BACKEND_CATEGORY_MAP[category];
-      const [data, userData] = await Promise.all([
+      const [data, userData, subData] = await Promise.all([
         getVideos({
           category: mappedCategory,
           search: search || undefined
         }),
         search.trim()
           ? searchUsers(search).catch(() => ({ success: true, users: [] }))
-          : Promise.resolve({ success: true, users: [] as PublicUserSearchItem[] })
+          : Promise.resolve({ success: true, users: [] as PublicUserSearchItem[] }),
+        category === "All" && !search.trim() && isAuthenticated && token
+          ? getSubscriptionsFeed(token, 1, 4, "all").catch(() => ({ success: true, videos: [] as Video[] }))
+          : Promise.resolve({ success: true, videos: [] as Video[] })
       ]);
 
+      const recentSubs = deduplicateVideos(subData.videos || []);
+      const subIdSet = new Set(recentSubs.map((v) => v._id));
+      const mainVideos = deduplicateVideos(data.videos || []).filter(
+        (v) => !subIdSet.has(v._id)
+      );
+
       startTransition(() => {
-        setVideos(data.videos || []);
+        setSubVideos(recentSubs);
+        setVideos(mainVideos);
         setMatchedUsers(userData.users || []);
       });
     } catch (err) {
@@ -144,8 +207,10 @@ function HomeFeedContent() {
   };
 
   useEffect(() => {
-    fetchVideoFeed(selectedCategory, searchQuery);
-  }, [selectedCategory, searchQuery]);
+    if (!authLoading) {
+      fetchVideoFeed(selectedCategory, searchQuery);
+    }
+  }, [selectedCategory, searchQuery, authLoading, isAuthenticated, token]);
 
   const activeSlide = HERO_SLIDES[heroSlide] || HERO_SLIDES[0];
 
@@ -295,8 +360,69 @@ function HomeFeedContent() {
         )}
 
         {/* State C: Empty State (No videos or channels found) */}
-        {!loading && !error && videos.length === 0 && matchedUsers.length === 0 && (
-          searchQuery ? (
+        {!loading && !error && videos.length === 0 && subVideos.length === 0 && matchedUsers.length === 0 && (
+          selectedCategory === "Subscriptions" && !searchQuery ? (
+            !isAuthenticated ? (
+              <div className="mx-auto my-16 flex max-w-md flex-col items-center justify-center rounded-3xl border border-white/[0.08] bg-[#121212] p-8 text-center">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF1538]/15 text-[#FF4D6A]">
+                  <Tv className="h-7 w-7" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-white">
+                  Sign in for your Subscriptions feed
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA]">
+                  Follow your favorite creators and see their latest uploads right here.
+                </p>
+                <div className="mt-5 flex items-center gap-3">
+                  <Link
+                    href="/login?redirect=/?category=Subscriptions"
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-5 py-2.5 text-sm font-semibold text-white"
+                  >
+                    <LogIn className="h-4 w-4" />
+                    Sign In
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("All")}
+                    className="rounded-full border border-white/10 bg-[#1A1A1A] px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer"
+                  >
+                    Discover Creators
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                data-testid="discover-creators-empty"
+                className="mx-auto my-16 flex max-w-md flex-col items-center justify-center rounded-3xl border border-white/[0.08] bg-[#121212] p-8 text-center"
+              >
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF1538]/15 text-[#FF4D6A]">
+                  <Compass className="h-7 w-7" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-white">
+                  Discover Creators
+                </h3>
+                <p className="mt-1 text-xs sm:text-sm text-[#A1A1AA]">
+                  You haven&apos;t subscribed to any channels yet. Explore trending videos and subscribe to creators to build your feed.
+                </p>
+                <div className="mt-5 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("All")}
+                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#FF1538] to-[#A90020] px-5 py-2.5 text-sm font-semibold text-white cursor-pointer"
+                  >
+                    <Compass className="h-4 w-4" />
+                    Browse All Videos
+                  </button>
+                  <Link
+                    href="/subscriptions"
+                    className="rounded-full border border-white/10 bg-[#1A1A1A] px-5 py-2.5 text-sm font-semibold text-zinc-200 hover:bg-white/10"
+                  >
+                    Subscriptions Hub
+                  </Link>
+                </div>
+              </div>
+            )
+          ) : searchQuery ? (
             /* Dedicated Search Empty State */
             <div className="mx-auto my-20 flex max-w-md flex-col items-center justify-center text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#151515] text-[#FF1538] mb-2">
@@ -384,6 +510,29 @@ function HomeFeedContent() {
                     </p>
                   </div>
                 </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* From Your Subscriptions Strip (Home "All" view for logged-in users) */}
+        {!loading && !error && selectedCategory === "All" && !searchQuery && subVideos.length > 0 && (
+          <section className="mb-9" data-testid="home-subscriptions-strip">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 text-base sm:text-lg font-bold text-white">
+                <Tv className="h-4 w-4 text-[#FF1538]" />
+                <span>From Your Subscriptions</span>
+              </h2>
+              <Link
+                href="/subscriptions"
+                className="text-xs font-semibold text-[#FF4D6A] hover:underline"
+              >
+                View all →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-4 gap-y-8">
+              {subVideos.map((video) => (
+                <VideoCard key={video._id} video={video} />
               ))}
             </div>
           </section>

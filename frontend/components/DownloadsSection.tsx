@@ -161,27 +161,19 @@ export default function DownloadsSection({ token }: DownloadsSectionProps) {
               Your {quota.configuredPlan.toUpperCase()} subscription has expired.
             </p>
             <p className="text-xs text-amber-200/80 mt-0.5">
-              Paid download privileges are disabled. Free plan limits ({quota.dailyLimit}/day,{" "}
-              {quota.monthlyLimit}/month) are currently applied.
+              Paid download privileges are disabled. Free plan limit ({quota.dailyLimit ?? 1}/day) is currently applied.
             </p>
           </div>
         </div>
       )}
 
-      {quota && (quota.dailyRemaining === 0 || quota.monthlyRemaining === 0) && (
+      {quota && !quota.isUnlimited && quota.dailyRemaining === 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-[#FF1538]/35 bg-[#FF1538]/10 p-4 text-sm text-[#FFB3BE]">
           <ShieldAlert className="h-5 w-5 shrink-0 text-[#FF4D6A] mt-0.5" />
           <div>
-            <p className="font-semibold">
-              {quota.dailyRemaining === 0
-                ? "Daily download quota exhausted"
-                : "Monthly download quota exhausted"}
-            </p>
+            <p className="font-semibold">Daily download quota exhausted</p>
             <p className="text-xs text-zinc-300 mt-0.5">
-              {quota.dailyRemaining === 0
-                ? `Resets at 00:00 UTC (${formatDateTime(quota.dailyResetsAt)}).`
-                : `Resets on the 1st at 00:00 UTC (${formatDateTime(quota.monthlyResetsAt)}).`}{" "}
-              Re-downloading videos already completed in the last 24 hours does not consume quota.
+              Resets at 00:00 UTC ({formatDateTime(quota.dailyResetsAt)}). Re-downloading videos already completed in the last 24 hours does not consume quota.
             </p>
           </div>
         </div>
@@ -194,22 +186,30 @@ export default function DownloadsSection({ token }: DownloadsSectionProps) {
             <p className="text-xs uppercase tracking-wider text-zinc-400">Active Plan</p>
             <p className="mt-1 text-xl font-bold text-white">{quota.planLabel}</p>
             <p className="mt-1 text-xs text-zinc-400">
-              {quota.dailyLimit}/day • {quota.monthlyLimit}/month
+              {quota.isUnlimited
+                ? "Unlimited downloads/day"
+                : `${quota.dailyLimit ?? 1} download${(quota.dailyLimit ?? 1) === 1 ? "" : "s"}/day`}
             </p>
           </div>
           <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
             <p className="text-xs uppercase tracking-wider text-zinc-400">Remaining Daily Quota</p>
             <p className="mt-1 text-xl font-bold text-white" data-testid="daily-remaining">
-              {quota.dailyRemaining} / {quota.dailyLimit}
+              {quota.isUnlimited || quota.dailyRemaining === null
+                ? "Unlimited"
+                : `${quota.dailyRemaining} / ${quota.dailyLimit}`}
             </p>
             <p className="mt-1 text-xs text-zinc-400">Resets 00:00 UTC</p>
           </div>
           <div className="rounded-2xl border border-white/[0.08] bg-[#141414] p-4">
-            <p className="text-xs uppercase tracking-wider text-zinc-400">Remaining Monthly Quota</p>
-            <p className="mt-1 text-xl font-bold text-white" data-testid="monthly-remaining">
-              {quota.monthlyRemaining} / {quota.monthlyLimit}
+            <p className="text-xs uppercase tracking-wider text-zinc-400">Downloads Today (UTC)</p>
+            <p className="mt-1 text-xl font-bold text-white" data-testid="daily-used">
+              {quota.dailyUsed}
             </p>
-            <p className="mt-1 text-xs text-zinc-400">Resets 1st 00:00 UTC</p>
+            <p className="mt-1 text-xs text-zinc-400">
+              <Link href="/plans" className="text-[#FF4D6A] hover:underline">
+                View Subscription Plans
+              </Link>
+            </p>
           </div>
         </div>
       )}
