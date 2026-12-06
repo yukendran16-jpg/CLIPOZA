@@ -25,6 +25,7 @@ import {
   Library,
   Download,
   Crown,
+  CreditCard,
   UserCircle,
   Settings,
 } from "lucide-react";
@@ -169,6 +170,14 @@ export default function Sidebar({
       isActive: pathname === "/plans",
       hoverIconClass: "group-hover:text-amber-300",
       hoverGlowClass: "hover:shadow-[0_0_18px_rgba(251,191,36,0.20)]",
+    },
+    {
+      label: "My Subscription",
+      href: "/subscription",
+      icon: CreditCard,
+      isActive: pathname === "/subscription",
+      hoverIconClass: "group-hover:text-emerald-300",
+      hoverGlowClass: "hover:shadow-[0_0_18px_rgba(16,185,129,0.20)]",
     },
     {
       label: "History",

@@ -21,6 +21,10 @@ export interface Video {
   category: string;
   tags?: string[];
   videoType?: "normal" | "short";
+  requiredPlan?: "free" | "bronze" | "silver" | "gold";
+  contentCategory?: "standard" | "premium_video" | "premium_course" | "exclusive_gold";
+  locked?: boolean;
+  accessDeniedReason?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -35,6 +39,14 @@ export interface VideosResponse {
 export interface SingleVideoResponse {
   success: boolean;
   video: Video;
+  locked?: boolean;
+  accessDeniedReason?: string | null;
+  accessMessage?: string;
+  requiredPlan?: "free" | "bronze" | "silver" | "gold";
+  currentPlan?: "free" | "bronze" | "silver" | "gold";
+  maxStreamingQuality?: string;
+  dailyWatchMinutesLimit?: number | null;
+  watchedSeconds?: number;
   message?: string;
 }
 
@@ -2963,6 +2975,349 @@ export async function getAdminDownloadAudit(
       cache: "no-store",
       token: cleanToken,
       fallbackError: "Failed to load admin download audit",
+    }
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Task 3: Advanced Membership & Razorpay Test Payment System
+// ---------------------------------------------------------------------------
+
+export type MembershipPlanKey = "free" | "bronze" | "silver" | "gold";
+export type BillingDurationKey = "monthly" | "quarterly" | "yearly";
+
+export interface MembershipPlanEntitlements {
+  videoAccess: string;
+  maxStreamingQuality: string;
+  dailyWatchMinutesLimit: number | null;
+  dailyDownloadLimit: number | null;
+  isDownloadUnlimited: boolean;
+  isWatchUnlimited: boolean;
+  premiumVideosAccess: boolean;
+  premiumCoursesAccess: boolean;
+  adFree: boolean;
+  adsShown: boolean;
+  priorityAccess: boolean;
+  exclusiveGoldContent: boolean;
+}
+
+export interface MembershipCatalogItem {
+  plan: MembershipPlanKey;
+  label: string;
+  rank: number;
+  recommended: boolean;
+  pricesInr: Record<BillingDurationKey, number | null>;
+  entitlements: MembershipPlanEntitlements;
+}
+
+export interface MembershipPlansCatalogResponse {
+  plans: MembershipCatalogItem[];
+  durations: { key: BillingDurationKey; label: string; days: number }[];
+  gateway: {
+    provider: "razorpay";
+    mode: "test";
+    configured: boolean;
+    keyId: string | null;
+  };
+  currentMembership: {
+    plan: MembershipPlanKey;
+    status: string;
+    expiresAt: string | null;
+  } | null;
+}
+
+export interface MembershipBillingItem {
+  id: string;
+  orderId: string;
+  paymentId: string | null;
+  plan: MembershipPlanKey;
+  billingDuration: BillingDurationKey;
+  amountInr: number;
+  currency: string;
+  status: "created" | "paid" | "failed" | "cancelled";
+  invoiceNumber: string | null;
+  invoiceUrl: string | null;
+  failureReason: string | null;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export interface MembershipDashboardResponse {
+  membership: {
+    plan: MembershipPlanKey;
+    configuredPlan: MembershipPlanKey;
+    label: string;
+    status: string;
+    startDate: string | null;
+    expiryDate: string | null;
+    renewalDate: string | null;
+    remainingDays: number;
+    billingDuration: BillingDurationKey;
+    pendingDowngradePlan: MembershipPlanKey | null;
+    pendingDowngradeEffectiveAt: string | null;
+    cancelledAt: string | null;
+  };
+  entitlements: MembershipPlanEntitlements;
+  usage: {
+    dayKey: string;
+    nextResetAt: string;
+    downloadsUsedToday: number;
+    dailyDownloadLimit: number | null;
+    downloadsRemainingToday: number | null;
+    isDownloadUnlimited: boolean;
+    watchSecondsToday: number;
+    watchMinutesUsedToday: number;
+    dailyWatchMinutesLimit: number | null;
+    watchMinutesRemainingToday: number | null;
+    isWatchUnlimited: boolean;
+  };
+  billingHistory: MembershipBillingItem[];
+  diagnostics: {
+    gatewayConfigured: boolean;
+    gatewayMode: "test";
+    emailConfigured: boolean;
+  };
+}
+
+export interface CreateRazorpayOrderResponse {
+  reused: boolean;
+  orderId: string;
+  amountPaise: number;
+  amountInr: number;
+  currency: string;
+  keyId: string;
+  plan: MembershipPlanKey;
+  billingDuration: BillingDurationKey;
+  isRenewal: boolean;
+  isUpgrade: boolean;
+  prefill: {
+    name: string;
+    email: string;
+  };
+}
+
+export interface VerifyRazorpayPaymentResponse {
+  verified: boolean;
+  alreadyVerified: boolean;
+  plan: MembershipPlanKey;
+  status: string;
+  expiresAt: string | null;
+  invoiceNumber: string | null;
+  invoiceUrl: string | null;
+}
+
+export async function getMembershipPlans(
+  token?: string | null
+): Promise<MembershipPlansCatalogResponse> {
+  return requestJson<MembershipPlansCatalogResponse>(`${API_BASE_URL}/membership/plans`, {
+    cache: "no-store",
+    token,
+    fallbackError: "Failed to load membership plans",
+  });
+}
+
+export async function getMembershipDashboard(
+  token: string
+): Promise<MembershipDashboardResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<MembershipDashboardResponse>(`${API_BASE_URL}/membership/dashboard`, {
+    cache: "no-store",
+    token: cleanToken,
+    fallbackError: "Failed to load membership dashboard",
+  });
+}
+
+export async function createMembershipOrder(
+  token: string,
+  payload: { plan: "bronze" | "silver" | "gold"; billingDuration: BillingDurationKey; idempotencyKey?: string }
+): Promise<CreateRazorpayOrderResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Please sign in to upgrade your plan.", { status: 401, isAuthError: true });
+  }
+  return requestJson<CreateRazorpayOrderResponse>(`${API_BASE_URL}/membership/orders`, {
+    method: "POST",
+    token: cleanToken,
+    body: payload,
+    fallbackError: "Unable to initiate Razorpay Test checkout",
+  });
+}
+
+export async function verifyMembershipPayment(
+  token: string,
+  payload: {
+    razorpay_order_id: string;
+    razorpay_payment_id: string;
+    razorpay_signature: string;
+  }
+): Promise<VerifyRazorpayPaymentResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson<VerifyRazorpayPaymentResponse>(`${API_BASE_URL}/membership/verify`, {
+    method: "POST",
+    token: cleanToken,
+    body: payload,
+    fallbackError: "Failed to verify Razorpay payment",
+  });
+}
+
+export async function recordMembershipPaymentStatus(
+  token: string,
+  payload: { razorpay_order_id: string; status: "failed" | "cancelled"; reason?: string }
+): Promise<{ updated: boolean; orderId: string; status: string }> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson(`${API_BASE_URL}/membership/payment-status`, {
+    method: "POST",
+    token: cleanToken,
+    body: payload,
+    fallbackError: "Failed to record payment status",
+  });
+}
+
+export async function scheduleMembershipDowngrade(
+  token: string,
+  targetPlan: "free" | "bronze" | "silver"
+): Promise<{
+  scheduled: boolean;
+  currentPlan: MembershipPlanKey;
+  pendingDowngradePlan: MembershipPlanKey;
+  effectiveAt: string | null;
+}> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson(`${API_BASE_URL}/membership/downgrade`, {
+    method: "POST",
+    token: cleanToken,
+    body: { targetPlan },
+    fallbackError: "Failed to schedule downgrade",
+  });
+}
+
+export async function cancelMembershipSubscription(
+  token: string,
+  reason?: string
+): Promise<{
+  cancelled: boolean;
+  plan: MembershipPlanKey;
+  status: string;
+  validUntil: string | null;
+}> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  return requestJson(`${API_BASE_URL}/membership/cancel`, {
+    method: "POST",
+    token: cleanToken,
+    body: { reason: reason || "" },
+    fallbackError: "Failed to cancel membership",
+  });
+}
+
+export async function downloadMembershipInvoiceHtml(
+  token: string,
+  invoiceNumber: string
+): Promise<string> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  const res = await fetch(
+    `${API_BASE_URL}/membership/invoices/${encodeURIComponent(invoiceNumber)}/download`,
+    {
+      headers: { Authorization: `Bearer ${cleanToken}` },
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) {
+    throw new ApiError("Unable to download invoice.", { status: res.status });
+  }
+  return res.text();
+}
+
+export async function sendWatchHeartbeat(
+  videoId: string,
+  deltaSeconds: number,
+  token?: string | null
+): Promise<{
+  success: boolean;
+  tracked: boolean;
+  currentPlan: MembershipPlanKey;
+  dailyWatchMinutesLimit: number | null;
+  watchedSeconds: number;
+  remainingSeconds: number | null;
+  limitReached: boolean;
+}> {
+  return requestJson(`${API_BASE_URL}/videos/${videoId}/watch-heartbeat`, {
+    method: "POST",
+    token,
+    body: { deltaSeconds },
+    fallbackError: "Failed to record watch heartbeat",
+  });
+}
+
+export interface AdminMembershipOverviewResponse {
+  summary: {
+    planDistribution: { _id: { plan: string; status: string }; count: number }[];
+    totalPaidRevenueInr: number;
+    totalPaidTransactions: number;
+    gatewayMode: "test";
+    gatewayConfigured: boolean;
+    emailConfigured: boolean;
+  };
+  payments: Array<
+    MembershipBillingItem & {
+      user: { _id: string; username: string; displayName?: string; email: string } | null;
+      verifiedVia: string | null;
+    }
+  >;
+  subscriptions: Array<{
+    _id: string;
+    user: {
+      _id: string;
+      username: string;
+      displayName?: string;
+      email: string;
+      subscriptionPlan: string;
+      subscriptionStatus: string;
+    } | null;
+    plan: MembershipPlanKey;
+    billingDuration: BillingDurationKey;
+    status: string;
+    startDate: string | null;
+    expiryDate: string | null;
+    pendingDowngradePlan: MembershipPlanKey | null;
+  }>;
+}
+
+export async function getAdminMembershipOverview(
+  token: string,
+  filters?: { status?: string; plan?: string }
+): Promise<AdminMembershipOverviewResponse> {
+  const cleanToken = sanitizeToken(token);
+  if (!cleanToken) {
+    throw new ApiError("Authentication required.", { status: 401, isAuthError: true });
+  }
+  const qs = new URLSearchParams();
+  if (filters?.status) qs.set("status", filters.status);
+  if (filters?.plan) qs.set("plan", filters.plan);
+  const queryStr = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<AdminMembershipOverviewResponse>(
+    `${API_BASE_URL}/membership/admin/overview${queryStr}`,
+    {
+      cache: "no-store",
+      token: cleanToken,
+      fallbackError: "Failed to load admin subscription overview",
     }
   );
 }

@@ -21,15 +21,58 @@ const studioRoutes = require("./routes/studioRoutes");
 const messageRoutes = require("./routes/messageRoutes");
 const moderationRoutes = require("./routes/moderationRoutes");
 const downloadRoutes = require("./routes/downloadRoutes");
+const membershipRoutes = require("./routes/membershipRoutes");
 const { initSocket } = require("./socket/socketManager");
 const { getTranslationDiagnostics } = require("./utils/translationService");
 const { getRateLimiterDiagnostics } = require("./utils/commentModerationUtils");
+const { startSubscriptionExpiryScheduler } = require("./utils/subscriptionExpiryService");
 
 const app = express();
 
+const isProduction = String(process.env.NODE_ENV || "").trim().toLowerCase() === "production";
+const configuredOrigins = String(process.env.CLIENT_ORIGIN || "")
+  .split(",")
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
+if (isProduction && configuredOrigins.length === 0) {
+  console.warn(
+    "[CORS Warning] CLIENT_ORIGIN is not configured in production. Cross-origin browser requests will be blocked until CLIENT_ORIGIN is set."
+  );
+}
+
+const isLocalDevOrigin = (origin) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin);
+
+const corsOriginValidator = (origin, callback) => {
+  // Allow server-to-server, webhooks, and health-check requests with no Origin header
+  if (!origin) {
+    return callback(null, true);
+  }
+  const normalized = String(origin).trim().replace(/\/+$/, "");
+  if (configuredOrigins.includes(normalized)) {
+    return callback(null, true);
+  }
+  if (!isProduction && isLocalDevOrigin(normalized)) {
+    return callback(null, true);
+  }
+  return callback(null, false);
+};
+
 // Middlewares
-app.use(cors());
-app.use(express.json());
+app.use(
+  cors({
+    origin: corsOriginValidator,
+    credentials: true
+  })
+);
+app.use(
+  express.json({
+    verify: (req, _res, buf) => {
+      req.rawBody = buf;
+    }
+  })
+);
 
 // Helper function to map Mongoose connection states to readable text
 const getDbStatus = () => {
@@ -103,6 +146,9 @@ app.use("/api/moderation", moderationRoutes);
 // Subscription-Based Video Download Management routes
 app.use("/api/downloads", downloadRoutes);
 
+// Membership Plans & Razorpay Test Payment routes
+app.use("/api/membership", membershipRoutes);
+
 // Root welcome route
 app.get("/", (req, res) => {
   res.send("YouTube Clone Backend API is running!");
@@ -128,7 +174,7 @@ const PORT = process.env.PORT || 5000;
 
 // Start Express + Socket.IO server and connect to MongoDB Atlas with auto-retry
 const server = http.createServer(app);
-initSocket(server, process.env.CLIENT_ORIGIN || "*");
+initSocket(server, corsOriginValidator);
 
 const startServer = async () => {
   server.listen(PORT, () => {
@@ -138,6 +184,7 @@ const startServer = async () => {
   const tryConnect = async () => {
     try {
       await connectDB();
+      startSubscriptionExpiryScheduler();
     } catch (error) {
       console.log("[MongoDB] Connection pending Atlas IP whitelist. Auto-retrying in 10s...");
       setTimeout(tryConnect, 10000);

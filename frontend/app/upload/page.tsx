@@ -14,7 +14,10 @@ import {
   Film,
   ArrowLeft,
   LogIn,
-  FileVideo
+  FileVideo,
+  Camera,
+  Sparkles,
+  RefreshCw
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { uploadVideo } from "@/lib/api";
@@ -34,8 +37,16 @@ const CATEGORIES = [
 
 const ALLOWED_VIDEO_EXTENSIONS = [".mp4", ".mkv", ".mov", ".avi", ".webm", ".m4v"];
 const ALLOWED_IMAGE_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
+const ALLOWED_IMAGE_MIMES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const MAX_VIDEO_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+interface ExtractedFrameOption {
+  id: string;
+  timeSeconds: number;
+  previewUrl: string;
+  blob: Blob;
+}
 
 export default function UploadPage() {
   const router = useRouter();
@@ -46,6 +57,12 @@ export default function UploadPage() {
   const [videoPreviewUrl, setVideoPreviewUrl] = useState<string | null>(null);
   const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
   const [thumbnailPreviewUrl, setThumbnailPreviewUrl] = useState<string | null>(null);
+  const [thumbnailMode, setThumbnailMode] = useState<"default" | "custom" | "frame">("default");
+  const [thumbnailError, setThumbnailError] = useState<string | null>(null);
+  const [extractedFrames, setExtractedFrames] = useState<ExtractedFrameOption[]>([]);
+  const [selectedFrameId, setSelectedFrameId] = useState<string | null>(null);
+  const [isExtractingFrames, setIsExtractingFrames] = useState(false);
+  const [frameError, setFrameError] = useState<string | null>(null);
 
   // Metadata States
   const [title, setTitle] = useState("");
@@ -63,6 +80,7 @@ export default function UploadPage() {
 
   const videoInputRef = useRef<HTMLInputElement>(null);
   const thumbnailInputRef = useRef<HTMLInputElement>(null);
+  const previewVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
     return () => {
@@ -70,6 +88,114 @@ export default function UploadPage() {
       if (thumbnailPreviewUrl) URL.revokeObjectURL(thumbnailPreviewUrl);
     };
   }, [videoPreviewUrl, thumbnailPreviewUrl]);
+
+  // Extract 4 candidate frame previews whenever a new videoPreviewUrl is loaded
+  useEffect(() => {
+    if (!videoPreviewUrl) {
+      setExtractedFrames([]);
+      setSelectedFrameId(null);
+      setFrameError(null);
+      return;
+    }
+
+    let cancelled = false;
+    const tempVideo = document.createElement("video");
+    tempVideo.muted = true;
+    tempVideo.playsInline = true;
+    tempVideo.preload = "auto";
+    tempVideo.src = videoPreviewUrl;
+
+    const extractFrames = async () => {
+      setIsExtractingFrames(true);
+      setFrameError(null);
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const timer = window.setTimeout(() => reject(new Error("Video metadata timed out.")), 10000);
+          tempVideo.onloadeddata = () => {
+            window.clearTimeout(timer);
+            resolve();
+          };
+          tempVideo.onerror = () => {
+            window.clearTimeout(timer);
+            reject(new Error("Unable to decode this video for frame extraction in the browser."));
+          };
+        });
+
+        if (cancelled) return;
+        const duration = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0 ? tempVideo.duration : 0;
+        const width = tempVideo.videoWidth || 640;
+        const height = tempVideo.videoHeight || 360;
+        if (width <= 0 || height <= 0) {
+          throw new Error("Video has no decodable visual track.");
+        }
+
+        const ratios = duration >= 1 ? [0.1, 0.3, 0.55, 0.8] : [0];
+        const canvas = document.createElement("canvas");
+        const targetW = Math.min(640, width);
+        const targetH = Math.max(1, Math.round((targetW / width) * height));
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas 2D context unavailable.");
+
+        const frames: ExtractedFrameOption[] = [];
+        for (let i = 0; i < ratios.length; i++) {
+          if (cancelled) return;
+          const targetTime = Math.min(Math.max(0, duration * ratios[i]), Math.max(0, duration - 0.05));
+          await new Promise<void>((resolve, reject) => {
+            const seekTimer = window.setTimeout(() => reject(new Error("Frame seek timed out.")), 5000);
+            tempVideo.onseeked = () => {
+              window.clearTimeout(seekTimer);
+              resolve();
+            };
+            tempVideo.onerror = () => {
+              window.clearTimeout(seekTimer);
+              reject(new Error("Frame seek failed."));
+            };
+            tempVideo.currentTime = targetTime;
+          });
+
+          ctx.drawImage(tempVideo, 0, 0, targetW, targetH);
+          const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.9));
+          if (blob && blob.size > 0) {
+            frames.push({
+              id: `frame-${i}-${Math.round(targetTime * 100)}`,
+              timeSeconds: targetTime,
+              previewUrl: canvas.toDataURL("image/jpeg", 0.9),
+              blob
+            });
+          }
+        }
+
+        if (!cancelled) {
+          setExtractedFrames(frames);
+          if (frames.length === 0) {
+            setFrameError("No frames could be extracted from this video.");
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setExtractedFrames([]);
+          setFrameError(
+            err instanceof Error
+              ? err.message
+              : "Unable to extract frames from this video. You can upload a custom image or use the default thumbnail."
+          );
+        }
+      } finally {
+        if (!cancelled) setIsExtractingFrames(false);
+        tempVideo.removeAttribute("src");
+        tempVideo.load();
+      }
+    };
+
+    extractFrames();
+    return () => {
+      cancelled = true;
+      tempVideo.removeAttribute("src");
+      tempVideo.load();
+    };
+  }, [videoPreviewUrl]);
 
   // Return verified token from AuthContext only when authenticated
   const getStoredToken = (): string => {
@@ -119,19 +245,24 @@ export default function UploadPage() {
   // Thumbnail File Selection & Validation
   const handleSelectThumbnailFile = (file: File) => {
     setErrorMessage(null);
+    setThumbnailError(null);
 
-    const ext = "." + file.name.split(".").pop()?.toLowerCase();
-    if (!ALLOWED_IMAGE_EXTENSIONS.includes(ext)) {
-      setErrorMessage(
-        `Invalid thumbnail format. Supported formats: ${ALLOWED_IMAGE_EXTENSIONS.join(", ")}`
-      );
+    const ext = "." + (file.name.split(".").pop()?.toLowerCase() || "");
+    const mime = String(file.type || "").toLowerCase();
+    if (!ALLOWED_IMAGE_EXTENSIONS.includes(ext) || !ALLOWED_IMAGE_MIMES.includes(mime)) {
+      const msg = `Invalid thumbnail format. Supported formats: ${ALLOWED_IMAGE_EXTENSIONS.join(", ")}`;
+      setThumbnailError(msg);
+      setErrorMessage(msg);
       return;
     }
 
-    if (file.size > MAX_IMAGE_SIZE_BYTES) {
-      setErrorMessage(
-        `Thumbnail image exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`
-      );
+    if (file.size <= 0 || file.size > MAX_IMAGE_SIZE_BYTES) {
+      const msg =
+        file.size <= 0
+          ? "Thumbnail file is empty."
+          : `Thumbnail image exceeds 10MB limit (${(file.size / (1024 * 1024)).toFixed(1)}MB).`;
+      setThumbnailError(msg);
+      setErrorMessage(msg);
       return;
     }
 
@@ -141,6 +272,50 @@ export default function UploadPage() {
     setThumbnailFile(file);
     const preview = URL.createObjectURL(file);
     setThumbnailPreviewUrl(preview);
+    setThumbnailMode("custom");
+    setSelectedFrameId(null);
+  };
+
+  const handleSelectExtractedFrame = (frame: ExtractedFrameOption) => {
+    setErrorMessage(null);
+    setThumbnailError(null);
+    if (thumbnailPreviewUrl) {
+      URL.revokeObjectURL(thumbnailPreviewUrl);
+    }
+    const frameFile = new File([frame.blob], `video-frame-${Math.round(frame.timeSeconds)}s.jpg`, {
+      type: "image/jpeg"
+    });
+    setThumbnailFile(frameFile);
+    setThumbnailPreviewUrl(URL.createObjectURL(frameFile));
+    setThumbnailMode("frame");
+    setSelectedFrameId(frame.id);
+  };
+
+  const handleCaptureCurrentVideoFrame = async () => {
+    const vid = previewVideoRef.current;
+    if (!vid || vid.videoWidth <= 0 || vid.videoHeight <= 0) {
+      setFrameError("Play or load the video preview before capturing a frame.");
+      return;
+    }
+    try {
+      setFrameError(null);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.min(1280, vid.videoWidth);
+      canvas.height = Math.max(1, Math.round((canvas.width / vid.videoWidth) * vid.videoHeight));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas context unavailable.");
+      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", 0.92));
+      if (!blob || blob.size <= 0) throw new Error("Failed to capture frame.");
+      handleSelectExtractedFrame({
+        id: `captured-${Date.now()}`,
+        timeSeconds: vid.currentTime || 0,
+        previewUrl: canvas.toDataURL("image/jpeg", 0.92),
+        blob
+      });
+    } catch (err) {
+      setFrameError(err instanceof Error ? err.message : "Failed to capture current video frame.");
+    }
   };
 
   const onThumbnailFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -179,18 +354,26 @@ export default function UploadPage() {
     }
     setVideoFile(null);
     setVideoPreviewUrl(null);
+    setExtractedFrames([]);
+    setFrameError(null);
+    if (thumbnailMode === "frame") {
+      handleRemoveThumbnail();
+    }
     if (videoInputRef.current) {
       videoInputRef.current.value = "";
     }
   };
 
-  // Remove Selected Thumbnail
+  // Remove Selected Thumbnail (reverts cleanly to Default Auto Thumbnail)
   const handleRemoveThumbnail = () => {
     if (thumbnailPreviewUrl) {
       URL.revokeObjectURL(thumbnailPreviewUrl);
     }
     setThumbnailFile(null);
     setThumbnailPreviewUrl(null);
+    setSelectedFrameId(null);
+    setThumbnailError(null);
+    setThumbnailMode("default");
     if (thumbnailInputRef.current) {
       thumbnailInputRef.current.value = "";
     }
@@ -418,6 +601,7 @@ export default function UploadPage() {
               <div className="relative aspect-video w-full sm:w-48 shrink-0 overflow-hidden rounded-xl bg-black">
                 {videoPreviewUrl && (
                   <video
+                    ref={previewVideoRef}
                     src={videoPreviewUrl}
                     controls
                     className="h-full w-full object-cover"
@@ -556,20 +740,110 @@ export default function UploadPage() {
           </div>
         </div>
 
-        {/* ================= STEP 3: THUMBNAIL (OPTIONAL) ================= */}
-        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 bg-white dark:bg-zinc-900/60 shadow-2xs">
-          <div className="flex items-center justify-between mb-3">
+        {/* ================= STEP 3: THUMBNAIL / COVER IMAGE ================= */}
+        <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 p-5 bg-white dark:bg-zinc-900/60 shadow-2xs space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-                3. Custom Thumbnail (Optional)
+                3. Thumbnail / Cover Image (Optional)
               </label>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Set a thumbnail that stands out. If left empty, an automatic frame will be extracted.
+                Upload a custom cover image, pick a frame from your video, or use the default auto-generated thumbnail.
               </p>
             </div>
           </div>
 
-          {!thumbnailFile ? (
+          {/* Mode Selector Tabs */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={handleRemoveThumbnail}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                thumbnailMode === "default"
+                  ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                  : "border border-white/10 bg-[#151515] text-zinc-300 hover:bg-white/10"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Default Thumbnail
+            </button>
+            <button
+              type="button"
+              disabled={isUploading}
+              onClick={() => thumbnailInputRef.current?.click()}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                thumbnailMode === "custom"
+                  ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                  : "border border-white/10 bg-[#151515] text-zinc-300 hover:bg-white/10"
+              }`}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              Upload Image
+            </button>
+            <button
+              type="button"
+              disabled={isUploading || !videoFile}
+              onClick={() => setThumbnailMode("frame")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 ${
+                thumbnailMode === "frame"
+                  ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                  : "border border-white/10 bg-[#151515] text-zinc-300 hover:bg-white/10"
+              }`}
+            >
+              <Camera className="h-3.5 w-3.5" />
+              Select Video Frame
+            </button>
+          </div>
+
+          {thumbnailError && (
+            <div className="flex items-center gap-2 rounded-xl border border-[#FF1538]/40 bg-[#FF1538]/10 px-3.5 py-2.5 text-xs text-[#FFB3BE]">
+              <AlertCircle className="h-4 w-4 shrink-0 text-[#FF4D6A]" />
+              <span>{thumbnailError}</span>
+            </div>
+          )}
+
+          {/* Active Custom/Frame Thumbnail Preview */}
+          {thumbnailFile && thumbnailPreviewUrl ? (
+            <div className="flex items-center gap-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50 dark:bg-zinc-900">
+              <div className="relative aspect-video w-28 sm:w-40 shrink-0 overflow-hidden rounded-lg bg-black border border-white/10">
+                <img
+                  src={thumbnailPreviewUrl}
+                  alt="Thumbnail preview"
+                  data-testid="thumbnail-preview-img"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 truncate">
+                  {thumbnailFile.name}
+                </p>
+                <p className="text-[11px] text-zinc-400">
+                  {(thumbnailFile.size / (1024 * 1024)).toFixed(2)} MB •{" "}
+                  {thumbnailMode === "frame" ? "Captured Video Frame" : "Custom Image"}
+                </p>
+                <div className="mt-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => thumbnailInputRef.current?.click()}
+                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    Replace image
+                  </button>
+                  <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={handleRemoveThumbnail}
+                    className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:opacity-50 cursor-pointer"
+                  >
+                    Remove (Use Default)
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
             <div
               onClick={() => thumbnailInputRef.current?.click()}
               className="flex items-center gap-4 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-600 p-4 cursor-pointer bg-zinc-50/50 dark:bg-zinc-800/40 transition-colors"
@@ -579,10 +853,12 @@ export default function UploadPage() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-                  Upload custom thumbnail
+                  {thumbnailMode === "default"
+                    ? "Default auto-generated thumbnail active (or click to upload custom)"
+                    : "Upload custom thumbnail"}
                 </p>
                 <p className="text-[11px] text-zinc-400">
-                  JPG, PNG, WEBP (Max 10MB)
+                  JPG, JPEG, PNG, WEBP (Max 10MB)
                 </p>
               </div>
               <button
@@ -592,44 +868,68 @@ export default function UploadPage() {
                 Browse
               </button>
             </div>
-          ) : (
-            <div className="flex items-center gap-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50 dark:bg-zinc-900">
-              <div className="relative aspect-video w-28 sm:w-36 shrink-0 overflow-hidden rounded-lg bg-black">
-                {thumbnailPreviewUrl && (
-                  <img
-                    src={thumbnailPreviewUrl}
-                    alt="Thumbnail preview"
-                    className="h-full w-full object-cover"
-                  />
-                )}
+          )}
+
+          {/* Video Frame Selector Grid (when video is selected) */}
+          {videoFile && (
+            <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
+                  <Camera className="h-3.5 w-3.5 text-[#FF4D6A]" />
+                  Choose a frame from your video
+                </p>
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={handleCaptureCurrentVideoFrame}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#1A1A1A] px-3 py-1 text-[11px] font-semibold text-zinc-200 hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  Capture Current Frame
+                </button>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 truncate">
-                  {thumbnailFile.name}
-                </p>
-                <p className="text-[11px] text-zinc-400">
-                  {(thumbnailFile.size / (1024 * 1024)).toFixed(2)} MB
-                </p>
-                <div className="mt-2 flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isUploading}
-                    onClick={() => thumbnailInputRef.current?.click()}
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
-                  >
-                    Change
-                  </button>
-                  <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                  <button
-                    type="button"
-                    disabled={isUploading}
-                    onClick={handleRemoveThumbnail}
-                    className="text-xs font-semibold text-red-600 dark:text-red-400 hover:underline disabled:opacity-50"
-                  >
-                    Remove
-                  </button>
+
+              {isExtractingFrames && (
+                <div className="flex items-center gap-2 text-xs text-zinc-400 py-2">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#FF1538]" />
+                  <span>Generating video frame previews...</span>
                 </div>
-              </div>
+              )}
+
+              {frameError && (
+                <p className="text-xs text-amber-400">{frameError}</p>
+              )}
+
+              {extractedFrames.length > 0 && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {extractedFrames.map((frame, idx) => {
+                    const isSelected = selectedFrameId === frame.id && thumbnailMode === "frame";
+                    return (
+                      <button
+                        key={frame.id}
+                        type="button"
+                        data-testid={`video-frame-option-${idx}`}
+                        disabled={isUploading}
+                        onClick={() => handleSelectExtractedFrame(frame)}
+                        className={`group relative aspect-video overflow-hidden rounded-lg border-2 transition-all cursor-pointer ${
+                          isSelected
+                            ? "border-[#FF1538] ring-2 ring-[#FF1538]/40"
+                            : "border-white/10 hover:border-white/35"
+                        }`}
+                      >
+                        <img
+                          src={frame.previewUrl}
+                          alt={`Frame ${idx + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          {frame.timeSeconds.toFixed(1)}s
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
 

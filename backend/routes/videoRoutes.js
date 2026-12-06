@@ -6,7 +6,8 @@ const {
   getAllVideos,
   getShortsFeed,
   getVideoById,
-  getVideosByUserId
+  getVideosByUserId,
+  recordWatchHeartbeat
 } = require("../controllers/videoController");
 const { protect, optionalProtect } = require("../middleware/authMiddleware");
 const {
@@ -21,7 +22,8 @@ router.post("/upload", protect, uploadVideoAndThumbnail, uploadVideo);
 // Public routes for Shorts feed, normal video feeds & playback
 router.get("/shorts", optionalProtect, getShortsFeed);
 router.get("/user/:userId", getVideosByUserId);
-router.get("/", getAllVideos);
+router.get("/", optionalProtect, getAllVideos);
+router.post("/:id/watch-heartbeat", optionalProtect, recordWatchHeartbeat);
 router.get("/:id", optionalProtect, getVideoById);
 
 module.exports = router;

@@ -6,6 +6,7 @@ const Video = require("../models/Video");
 const DownloadRecord = require("../models/DownloadRecord");
 const {
   PLAN_LIMITS,
+  resolveEffectivePlan,
   getUtcDayKey,
   getUtcMonthKey,
   getQuotaSummary,
@@ -17,6 +18,7 @@ const {
   verifyDownloadToken,
   parseClientContext
 } = require("../utils/downloadQuotaService");
+const { hasPlanAccess } = require("../utils/subscriptionConfig");
 
 const sanitizeFilename = (title) => {
   const base = String(title || "clipoza-video")
@@ -233,13 +235,33 @@ const requestVideoDownload = async (req, res) => {
       }
     }
 
-    const video = await Video.findById(videoId).select("_id title videoUrl thumbnailUrl videoType").lean();
+    const video = await Video.findById(videoId)
+      .select("_id title videoUrl thumbnailUrl videoType requiredPlan owner")
+      .lean();
     if (!video || !video.videoUrl) {
       return res.status(404).json({
         success: false,
         code: "VIDEO_UNAVAILABLE",
         message: "Video not found or is unavailable for download."
       });
+    }
+
+    const requiredPlan = ["free", "bronze", "silver", "gold"].includes(video.requiredPlan)
+      ? video.requiredPlan
+      : "free";
+    const isOwnerOrAdmin =
+      (video.owner && String(video.owner) === String(user._id)) || user.role === "admin";
+    if (!isOwnerOrAdmin && requiredPlan !== "free") {
+      const effective = resolveEffectivePlan(user, now);
+      if (!hasPlanAccess(effective.effectivePlan, requiredPlan)) {
+        return res.status(403).json({
+          success: false,
+          code: "PREMIUM_CONTENT_LOCKED",
+          requiredPlan,
+          currentPlan: effective.effectivePlan,
+          message: `Downloading this content requires a ${requiredPlan.toUpperCase()} membership.`
+        });
+      }
     }
 
     const rawIdemKey = String(req.headers["idempotency-key"] || req.body?.idempotencyKey || "").trim();

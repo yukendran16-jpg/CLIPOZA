@@ -68,7 +68,9 @@ const resolveEffectivePlan = (user, now = new Date()) => {
 
   const isPaid = configuredPlan !== "free";
   const isExpiredByDate = Boolean(expiresAt && Number.isFinite(expiresAt.getTime()) && expiresAt.getTime() <= now.getTime());
-  const isInactiveStatus = status !== "active";
+  const isCancelledWithRemainingValidity =
+    status === "cancelled" && Boolean(expiresAt && Number.isFinite(expiresAt.getTime()) && expiresAt.getTime() > now.getTime());
+  const isInactiveStatus = status !== "active" && !isCancelledWithRemainingValidity;
 
   const expiredPaidSubscription = isPaid && (isExpiredByDate || isInactiveStatus);
   const effectivePlan = expiredPaidSubscription ? "free" : configuredPlan;

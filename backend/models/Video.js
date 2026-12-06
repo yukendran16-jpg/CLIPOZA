@@ -52,6 +52,17 @@ const videoSchema = new mongoose.Schema(
       enum: ["normal", "short"],
       default: "normal",
       index: true
+    },
+    requiredPlan: {
+      type: String,
+      enum: ["free", "bronze", "silver", "gold"],
+      default: "free",
+      index: true
+    },
+    contentCategory: {
+      type: String,
+      enum: ["standard", "premium_video", "premium_course", "exclusive_gold"],
+      default: "standard"
     }
   },
   {

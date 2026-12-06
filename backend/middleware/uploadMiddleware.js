@@ -33,9 +33,10 @@ const fileFilter = (req, file, cb) => {
       cb(new Error("Invalid video format. Supported formats: MP4, MKV, MOV, AVI, WEBM."));
     }
   } else if (file.fieldname === "thumbnail" || file.fieldname === "thumbnailFile") {
-    const allowedImageTypes = /jpeg|jpg|png|webp/i;
+    const allowedImageTypes = /^\.(jpeg|jpg|png|webp)$/i;
     const isExtAllowed = allowedImageTypes.test(path.extname(file.originalname).toLowerCase());
-    const isMimeAllowed = file.mimetype.startsWith("image/");
+    const allowedImageMimes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+    const isMimeAllowed = allowedImageMimes.includes(String(file.mimetype || "").toLowerCase());
 
     if (isExtAllowed && isMimeAllowed) {
       cb(null, true);

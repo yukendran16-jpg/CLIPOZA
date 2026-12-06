@@ -15,6 +15,7 @@ import {
   addToHistory,
   requestVideoDownload,
   resolveBackendStreamUrl,
+  sendWatchHeartbeat,
   Video
 } from "@/lib/api";
 import { formatViews, formatTimeAgo, formatCompactNumber } from "@/lib/formatters";
@@ -32,7 +33,9 @@ import {
   RefreshCw,
   Film,
   Download,
-  Loader2
+  Loader2,
+  Lock,
+  Crown
 } from "lucide-react";
 
 function WatchPageSkeleton() {
@@ -92,6 +95,13 @@ function WatchContent() {
     type: "error" | "info";
     message: string;
   } | null>(null);
+  const [accessLock, setAccessLock] = useState<{
+    locked: boolean;
+    reason?: string | null;
+    message?: string;
+    requiredPlan?: string;
+  } | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   // Like & Unlike State
   const [likeCount, setLikeCount] = useState<number>(0);
@@ -306,6 +316,16 @@ function WatchContent() {
       const res = await getVideoById(id, getStoredToken());
       if (res.success && res.video) {
         setVideo(res.video);
+        if (res.locked || res.video.locked) {
+          setAccessLock({
+            locked: true,
+            reason: res.accessDeniedReason || res.video.accessDeniedReason,
+            message: res.accessMessage || "Upgrade your membership to watch this video.",
+            requiredPlan: res.requiredPlan || res.video.requiredPlan,
+          });
+        } else {
+          setAccessLock(null);
+        }
         if (res.video.owner?._id) {
           fetchSubscription(res.video.owner._id);
         }
@@ -371,6 +391,27 @@ function WatchContent() {
     }
   }, [id, authLoading, isAuthenticated, authContextToken]);
 
+  // Track server-side daily watch-time heartbeat every 15s while actively playing
+  useEffect(() => {
+    if (!id || !isPlaying || accessLock?.locked) return;
+    const interval = setInterval(() => {
+      sendWatchHeartbeat(id, 15, getStoredToken())
+        .then((res) => {
+          if (res.limitReached) {
+            setIsPlaying(false);
+            setAccessLock({
+              locked: true,
+              reason: "DAILY_WATCH_LIMIT_REACHED",
+              message: `Daily watch limit (${res.dailyWatchMinutesLimit ?? ""} min) reached for your ${res.currentPlan.toUpperCase()} plan.`,
+              requiredPlan: res.currentPlan === "free" ? "bronze" : "silver",
+            });
+          }
+        })
+        .catch(() => {});
+    }, 15000);
+    return () => clearInterval(interval);
+  }, [id, isPlaying, accessLock?.locked]);
+
   const handleShare = () => {
     if (typeof window !== "undefined") {
       navigator.clipboard.writeText(window.location.href);
@@ -427,7 +468,32 @@ function WatchContent() {
         <div className="flex-1 min-w-0">
           {/* HTML5 Native Video Player */}
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-black shadow-lg">
-            {videoLoadError ? (
+            {accessLock?.locked || video.locked || !video.videoUrl ? (
+              <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#0F0F13] via-[#13080C] to-[#070709] text-zinc-200">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FF1538]/15 border border-[#FF1538]/40 text-[#FF4D6A] mb-3">
+                  <Lock className="h-7 w-7" />
+                </div>
+                <span className="px-3 py-0.5 rounded-full bg-[#FF1538]/20 border border-[#FF1538]/40 text-[#FF6B84] text-[11px] font-bold uppercase tracking-wider mb-2">
+                  {(accessLock?.requiredPlan || video.requiredPlan || "premium").toUpperCase()} Membership
+                </span>
+                <p className="text-lg font-bold text-white max-w-md">
+                  {accessLock?.reason === "DAILY_WATCH_LIMIT_REACHED"
+                    ? "Daily Watch Limit Reached"
+                    : "Premium Content Locked"}
+                </p>
+                <p className="text-sm text-zinc-400 mt-1 max-w-md">
+                  {accessLock?.message ||
+                    "Upgrade your CLIPOZA membership to unlock this video and higher daily allowances."}
+                </p>
+                <Link
+                  href="/plans"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#FF1538] to-[#C80025] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-110 shadow-[0_0_24px_rgba(255,21,56,0.35)]"
+                >
+                  <Crown className="h-4 w-4" />
+                  Upgrade Membership
+                </Link>
+              </div>
+            ) : videoLoadError ? (
               <div className="flex h-full w-full flex-col items-center justify-center p-6 text-center text-zinc-400">
                 <AlertCircle className="h-10 w-10 text-red-500 mb-2" />
                 <p className="font-semibold text-white">Video Playback Error</p>
@@ -449,6 +515,9 @@ function WatchContent() {
                 controls
                 autoPlay
                 playsInline
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onEnded={() => setIsPlaying(false)}
                 onError={() => setVideoLoadError(true)}
                 className="h-full w-full object-contain"
               >

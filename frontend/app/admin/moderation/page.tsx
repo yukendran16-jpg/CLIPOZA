@@ -4,11 +4,14 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import {
+  AdminMembershipOverviewResponse,
   DownloadRecordItem,
   ModerationActionType,
   ModerationAuditLogItem,
   ModerationReportItem,
+  downloadMembershipInvoiceHtml,
   getAdminDownloadAudit,
+  getAdminMembershipOverview,
   getModerationAuditLogs,
   getModerationReports,
   submitModerationDecision,
@@ -25,12 +28,14 @@ import {
   ClipboardList,
   AlertCircle,
   Download,
+  Crown,
+  FileDown,
 } from "lucide-react";
 
 export default function AdminModerationPage() {
   const { user, token, isAuthenticated, loading: authLoading } = useAuth();
 
-  const [tab, setTab] = useState<"reports" | "audit" | "downloads">("reports");
+  const [tab, setTab] = useState<"reports" | "audit" | "downloads" | "memberships">("reports");
   const [statusFilter, setStatusFilter] = useState<"pending" | "resolved" | "dismissed" | "all">(
     "pending"
   );
@@ -43,6 +48,8 @@ export default function AdminModerationPage() {
     completedCount: number;
   } | null>(null);
   const [suspiciousOnly, setSuspiciousOnly] = useState<boolean>(false);
+  const [membershipOverview, setMembershipOverview] =
+    useState<AdminMembershipOverviewResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [noteById, setNoteById] = useState<Record<string, string>>({});
@@ -65,10 +72,13 @@ export default function AdminModerationPage() {
       } else if (tab === "audit") {
         const res = await getModerationAuditLogs(token, 1);
         setLogs(res.logs || []);
-      } else {
+      } else if (tab === "downloads") {
         const res = await getAdminDownloadAudit(token, 1, suspiciousOnly);
         setDownloadRecords(res.records || []);
         setDownloadSummary(res.summary || null);
+      } else {
+        const res = await getAdminMembershipOverview(token);
+        setMembershipOverview(res);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load moderation queue.");
@@ -198,6 +208,18 @@ export default function AdminModerationPage() {
           >
             <Download className="h-4 w-4" />
             <span>Download Audit</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("memberships")}
+            className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+              tab === "memberships"
+                ? "bg-gradient-to-r from-[#FF1538] to-[#A90020] text-white"
+                : "bg-[#151515] text-[#A1A1AA] hover:text-white"
+            }`}
+          >
+            <Crown className="h-4 w-4" />
+            <span>Subscriptions</span>
           </button>
         </div>
       </div>
@@ -476,6 +498,92 @@ export default function AdminModerationPage() {
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {tab === "memberships" && membershipOverview && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="rounded-xl border border-white/[0.08] bg-[#121216] p-4">
+              <div className="text-zinc-400">Test-Mode Paid Revenue</div>
+              <div className="mt-1 text-xl font-bold text-white">
+                ₹{membershipOverview.summary.totalPaidRevenueInr}
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/[0.08] bg-[#121216] p-4">
+              <div className="text-zinc-400">Paid Transactions</div>
+              <div className="mt-1 text-xl font-bold text-white">
+                {membershipOverview.summary.totalPaidTransactions}
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/[0.08] bg-[#121216] p-4">
+              <div className="text-zinc-400">Razorpay Gateway</div>
+              <div className="mt-1 text-sm font-semibold text-white">
+                {membershipOverview.summary.gatewayConfigured
+                  ? "Configured (Test Mode)"
+                  : "Not Configured"}
+              </div>
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/[0.08] bg-[#121216] p-4 space-y-2">
+            <h3 className="text-sm font-bold text-white">Recent Payment Transactions</h3>
+            {membershipOverview.payments.length === 0 ? (
+              <p className="text-xs text-zinc-400">No Razorpay payment records yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {membershipOverview.payments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/[0.06] bg-black/30 px-3 py-2 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-white">
+                          @{p.user?.username || "unknown"}
+                        </span>
+                        <span className="uppercase text-[10px] rounded bg-white/10 px-2 py-0.5 text-zinc-300">
+                          {p.plan} ({p.billingDuration})
+                        </span>
+                        <span className="font-semibold text-[#FF4D6A] uppercase">{p.status}</span>
+                        <span className="text-zinc-200 font-semibold">₹{p.amountInr}</span>
+                      </div>
+                      <p className="text-zinc-400 font-mono text-[11px]">
+                        Order: {p.orderId}
+                        {p.paymentId ? ` • Pay: ${p.paymentId}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {p.invoiceNumber && token && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const html = await downloadMembershipInvoiceHtml(token, p.invoiceNumber!);
+                            const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement("a");
+                            a.href = url;
+                            a.download = `CLIPOZA-Invoice-${p.invoiceNumber}.html`;
+                            document.body.appendChild(a);
+                            a.click();
+                            a.remove();
+                            URL.revokeObjectURL(url);
+                          }}
+                          className="inline-flex items-center gap-1 rounded bg-white/10 hover:bg-[#FF1538] px-2.5 py-1 text-[11px] font-semibold text-white"
+                        >
+                          <FileDown className="w-3 h-3" />
+                          {p.invoiceNumber}
+                        </button>
+                      )}
+                      <span className="text-zinc-500">
+                        {new Date(p.paidAt || p.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
